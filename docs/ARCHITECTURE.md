@@ -127,7 +127,7 @@ last-writer-wins is enough. No CRDTs, no sync service.
 | --- | --- | --- | --- |
 | App + API | Vercel Hobby, $0 | **Non-commercial use only**; 100 GB bandwidth | Fine for the demo and an unpaid pilot. First paying client → Vercel Pro ($20/mo) or Cloudflare Workers free tier (commercial use allowed) via OpenNext |
 | Database + Auth | Supabase Free, $0 | 500 MB DB; pauses after 7 days idle; no automatic backups | 500 MB ≈ thousands of well-years of DDRs. Weekly keep-alive and nightly `pg_dump` via GitHub Actions to a private artifact. The demo page needs no DB, so the pitch link never breaks |
-| Auth email | Supabase built-in sender | Delivers only to your own Supabase team, a few per hour | Fine for solo testing. Before anyone else signs up: Resend free tier (3,000/mo) as SMTP, or confirm-email off for the pilot (docs/SETUP.md) |
+| Auth email | Resend free tier as Supabase SMTP | 3,000 emails/month, 100/day, one domain | Plenty for a pilot; the next tier is paid (docs/SETUP.md) |
 | CI | GitHub Actions, $0 | 2,000 min/mo on private repos (unlimited on public) | Public repo for the portfolio; CI run is ~2 min |
 | Excel | SheetJS CE (Apache-2.0), installed from the SheetJS CDN | npm's `xlsx` is stale; the CDN build is current | Pinned tarball URL in package.json |
 | Charts | Recharts (MIT) | — | Every chart also renders as a table |
