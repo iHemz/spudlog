@@ -22,7 +22,7 @@ Deployed early: https://spudlog.williamsab.dev (also spudlog.vercel.app), on Ver
 | Day | Deliverable |
 | --- | --- |
 | 1 · Tue 15 Dec | ✅ Login (password, sign-up, email link), company onboarding (`bootstrap_company`), proxy session refresh and route guard, signed-in wells shell. Supabase project: follow docs/SETUP.md |
-| 2 · Wed 16 Dec | Wells list with summaries; well setup with sections and plan paste (parser already done) |
+| 2 · Wed 16 Dec | ✅ Wells list with depth, day and behind/ahead; new-well form (sections, plan pasted from Excel with live preview), saved in one transaction by `create_well`; well page on the dashboard components. Apply migration `20261216000000_create_well.sql` |
 | 3 · Thu 17 Dec | DDR form: header, activity lines, live 24-hour check, NPT fields inline, prefill from yesterday |
 | 4 · Fri 18 Dec | Offline queue (IndexedDB) + `POST /api/v1/sync/reports`; "Saved offline / Synced" status; conflict flag |
 | 5 · Mon 21 Dec | Authenticated well dashboard (reuses the demo components); reports history; Excel export (SheetJS); print-styled DDR |
