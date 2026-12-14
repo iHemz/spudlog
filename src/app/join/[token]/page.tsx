@@ -33,20 +33,22 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+function Expired() {
+  return (
+    <Panel title="This link has expired">
+      <p>The invitation was already used, cancelled, or is more than 14 days old. Ask your admin for a new link.</p>
+      <Link href="/login" className="inline-block underline">Sign in</Link>
+    </Panel>
+  );
+}
+
 async function Join({ params }: Pick<PageProps<"/join/[token]">, "params">) {
   const { token } = await params;
+  if (!UUID.test(token)) return <Expired />;
   const supabase = await createSupabaseServerClient();
-  const { data } = UUID.test(token) ? await supabase.rpc("invitation_preview", { invite_token: token }) : { data: null };
+  const { data } = await supabase.rpc("invitation_preview", { invite_token: token });
   const invite = (data as { company_name: string; email: string; role: string; expires_at: string }[] | null)?.[0];
-
-  if (!invite) {
-    return (
-      <Panel title="This link has expired">
-        <p>The invitation was already used, cancelled, or is more than 14 days old. Ask your admin for a new link.</p>
-        <Link href="/login" className="inline-block underline">Sign in</Link>
-      </Panel>
-    );
-  }
+  if (!invite) return <Expired />;
 
   const { data: auth } = await supabase.auth.getClaims();
   const claims = auth?.claims;
