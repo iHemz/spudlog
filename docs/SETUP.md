@@ -14,11 +14,13 @@ About 10 minutes, all on the free plan. You need this for sign-in and real wells
 ## 2. Create the tables
 
 1. Open **SQL Editor** → **New query**.
-2. Paste all of [`supabase/migrations/20261214000000_init.sql`](../supabase/migrations/20261214000000_init.sql) and click **Run**.
-   You should see "Success. No rows returned".
+2. Run each file in [`supabase/migrations/`](../supabase/migrations/) in filename order: paste
+   the whole file, click **Run**, and expect "Success. No rows returned".
+   - `20261214000000_init.sql`: tables, RLS policies, functions
+   - `20261215000000_grants.sql`: which API roles may use the tables (new projects grant nothing by default)
 3. Check **Table Editor**: eight tables, each marked with RLS enabled.
 
-Each later migration file is applied the same way, in filename order.
+Later migrations are applied the same way. Each one runs once; don't rerun old files.
 
 ## 3. Point sign-in emails at the app
 
@@ -27,13 +29,14 @@ Each later migration file is applied the same way, in filename order.
 - **Site URL:** `http://localhost:3000`
 - **Redirect URLs:** add `http://localhost:3000/**`
 
-When the app is on Vercel, add its address too (for example `https://spudlog.vercel.app/**`)
-and make it the Site URL.
+For the live app, also add `https://spudlog.williamsab.dev/**` and
+`https://spudlog.vercel.app/**`, and make `https://spudlog.williamsab.dev` the Site URL so
+emails link to the live site.
 
 ## 4. Give the app its keys
 
 **Project Settings** → **API Keys** (and **Data API** for the project URL). In the project
-folder, copy `.env.example` to `.env.local` and fill in:
+folder, copy `.env.example` to `.env.local` (or `.env`) and fill in:
 
 | Variable | Where it comes from |
 | --- | --- |

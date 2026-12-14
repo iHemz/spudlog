@@ -15,6 +15,8 @@ re-plan from Monday 14 December 2026, in working days. Each day ends with someth
 - `GET /api/v1/demo/well`; seed script for the database
 - Analysis, architecture and decisions docs
 
+Deployed early: https://spudlog.williamsab.dev (also spudlog.vercel.app), on Vercel's free plan.
+
 ## v1 (target: Tuesday 22 December 2026)
 
 | Day | Deliverable |

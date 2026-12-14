@@ -10,6 +10,8 @@ Read docs/ARCHITECTURE.md and docs/DECISIONS.md before changing structure.
 - Only `src/lib/supabase` and `scripts/` talk to Supabase. Tenancy is enforced by RLS: never use
   the service-role key in app code.
 - Schema changes are new files in `supabase/migrations/`; never edit an applied migration.
+  Every new table or function needs explicit `grant`s in its migration (Supabase grants
+  nothing by default); `supabase/tests` runs without extra grants, so it catches a miss.
 - External calls go through versioned REST routes under `src/app/api/v1` (ADR-001).
 - Every chart ships with a table of the same numbers.
 - Units: depth in feet, time in hours, report day 06:00 to 06:00. Demo vendor names are invented.

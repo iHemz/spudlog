@@ -9,15 +9,19 @@
  * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY (see .env.example).
  * The secret key bypasses RLS, so this runs only from a developer machine.
  */
+import { existsSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { demoWell } from "../src/lib/drilling/demoWell";
 
-process.loadEnvFile?.(".env.local");
+// Same files Next.js reads; .env.local wins over .env.
+for (const file of [".env.local", ".env"]) {
+  if (existsSync(file)) process.loadEnvFile(file);
+}
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !serviceKey) {
-  console.error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in .env.local");
+  console.error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in .env.local or .env");
   process.exit(1);
 }
 
