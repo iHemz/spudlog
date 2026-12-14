@@ -21,3 +21,14 @@ for (const path of ["/", "/demo", "/demo/reports/2026-12-14", "/dev/report-form"
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+// Runs without a database (as in CI): a malformed token is refused before any lookup.
+test("a malformed invitation link explains itself", async ({ page }) => {
+  await page.goto("/join/not-a-token");
+  await expect(page.getByRole("heading", { name: "This link has expired" })).toBeVisible();
+});
+
+test("the team page needs a signed-in member", async ({ page }) => {
+  await page.goto("/team");
+  await expect(page).toHaveURL(/\/login/);
+});

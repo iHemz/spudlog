@@ -25,6 +25,9 @@ async function MemberMenu() {
   return (
     <div className="flex items-center gap-3 text-sm">
       <OutboxStatus userId={member.userId} />
+      <Link href="/team" className="text-slate-600 underline-offset-2 hover:underline">
+        Team
+      </Link>
       <span className="hidden text-right sm:block">
         <span className="block font-medium">{member.company.name}</span>
         <span className="block text-xs text-slate-500">
