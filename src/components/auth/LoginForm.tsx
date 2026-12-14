@@ -139,13 +139,13 @@ function Field({
 
 export function Alert({ kind, children }: { kind: "error" | "info"; children: React.ReactNode }) {
   return (
-    <p
+    <div
       role={kind === "error" ? "alert" : "status"}
       className={`rounded-md px-3 py-2 text-sm ${
         kind === "error" ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"
       }`}
     >
       {children}
-    </p>
+    </div>
   );
 }

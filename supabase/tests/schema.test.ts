@@ -162,3 +162,46 @@ describe("roles", () => {
     );
   });
 });
+
+describe("well setup RPC", () => {
+  const create = (user: string, name: string, plan: object[]) =>
+    as<{ id: string }>(user, "select public.create_well($1::jsonb, $2::jsonb, $3::jsonb) as id", [
+      JSON.stringify({ name, field: "North", rig: "R-9", spud_date: "2027-01-10", planned_td_ft: 8000 }),
+      JSON.stringify([
+        { size_in: 12.25, planned_start_ft: 0, planned_end_ft: 3000, casing_size_in: 9.625, planned_days: 6 },
+        { size_in: 8.5, planned_start_ft: 3000, planned_end_ft: 8000, casing_size_in: null, planned_days: 9 },
+      ]),
+      JSON.stringify(plan),
+    ]);
+
+  it("creates the well, its sections and its plan in the caller's company", async () => {
+    const [{ id }] = await create(ALICE, "A-2", [
+      { day: 0, planned_depth_ft: 0 },
+      { day: 15, planned_depth_ft: 8000 },
+    ]);
+    const [row] = await as<{ company_id: string; sections: number; points: number }>(
+      ALICE,
+      `select company_id,
+              (select count(*)::int from public.hole_sections where well_id = $1) as sections,
+              (select count(*)::int from public.plan_points where well_id = $1) as points
+         from public.wells where id = $1`,
+      [id],
+    );
+    expect(row).toEqual({ company_id: companyA, sections: 2, points: 2 });
+  });
+
+  it("saves nothing when any part fails", async () => {
+    await expect(
+      create(ALICE, "A-3", [
+        { day: 0, planned_depth_ft: 0 },
+        { day: 0, planned_depth_ft: 10 },
+      ]),
+    ).rejects.toThrow(/plan_points_well_id_day_key/);
+    expect(await as(ALICE, "select id from public.wells where name = 'A-3'")).toEqual([]);
+  });
+
+  it("refuses viewers and duplicate names", async () => {
+    await expect(create(VERA, "A-4", [])).rejects.toThrow(/not allowed/);
+    await expect(create(ALICE, "A-2", [])).rejects.toThrow(/wells_company_id_name_key/);
+  });
+});
