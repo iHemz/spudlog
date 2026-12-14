@@ -10,8 +10,22 @@ a projected finish date, all computed from those reports with no manual charting
 **Live demo:** [spudlog.williamsab.dev/demo](https://spudlog.williamsab.dev/demo) shows a
 fictional 9,500 ft land well, 14 days in, 1.6 days behind plan. No login needed.
 
-> Status: early build. The demo dashboard, drilling calculations, database schema and sign-in
-> are done; well setup, the DDR form and offline sync are next. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: v1, in pilot. Wells and plans, the DDR form (offline included), the dashboard,
+> history, printable DDRs, Excel export and CSV import are done. Next: inviting a team into one
+> company, and the operator's own activity codes. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+![Well dashboard: depth, days behind plan, projected finish, NPT, and the planned vs actual depth curve](docs/screenshots/dashboard.png)
+
+| The DDR on a phone, NPT logged inline | The printed DDR |
+| --- | --- |
+| ![Daily report form on a phone, with an NPT line and its cause and vendor](docs/screenshots/report-form-phone.png) | ![Printable A4 daily drilling report](docs/screenshots/daily-report.png) |
+
+## How the wellsite works offline
+
+The report is written to the phone (IndexedDB) before anything is sent, then synced to
+`POST /api/v1/sync/reports` when there is signal; a replay is harmless and an older edit never
+overwrites a newer one. A service worker keeps the app and each well's report form on the
+phone, so it opens with no signal at all. Details: [ADR-005](docs/DECISIONS.md).
 
 ## What it does (v1)
 
@@ -28,7 +42,8 @@ fictional 9,500 ft land well, 14 days in, 1.6 days behind plan. No login needed.
 ## Stack
 
 Next.js 16 (App Router) · TypeScript · Tailwind · Supabase (Postgres, Auth, Row Level
-Security) · Recharts · SheetJS · IndexedDB · Vitest · Vercel. Runs entirely on free tiers.
+Security) · Recharts · SheetJS · IndexedDB + a service worker · Vitest · Playwright · Vercel.
+Runs entirely on free tiers.
 
 Why these, and why REST rather than GraphQL, gRPC or tRPC: [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -39,8 +54,9 @@ Needs Node 22+ and pnpm.
 ```bash
 pnpm install
 pnpm dev            # http://localhost:3000, the demo works with no setup
-pnpm test           # the drilling calculations
-pnpm check          # typecheck, lint, test, build: what CI runs
+pnpm test           # calculations, parsers, and the schema in an in-process Postgres
+pnpm check          # typecheck, lint, test, build
+pnpm e2e            # browser tests on desktop and phone (after pnpm build)
 ```
 
 Sign-in and real wells need a free Supabase project: follow [docs/SETUP.md](docs/SETUP.md)
@@ -49,9 +65,12 @@ Sign-in and real wells need a free Supabase project: follow [docs/SETUP.md](docs
 ## Layout
 
 ```
-src/lib/drilling/      Domain: types, calculations, plan import, demo well (pure TS, tested)
+src/lib/drilling/      Domain: types, calculations, DDR checks, imports, demo well (pure TS, tested)
+src/lib/offline/       Device outbox and sync
 src/components/        React components by feature
-src/app/               Routes: pages, /demo, /api/v1
+src/app/               Routes: pages, /demo, /api/v1, /dev (test playground, off in production)
+e2e/                   Playwright tests
+public/sw.js           Service worker
 supabase/migrations/   Schema, Row Level Security, RPCs
 scripts/               Seed script
 docs/                  Analysis, architecture, decisions, roadmap
@@ -63,4 +82,7 @@ docs/                  Analysis, architecture, decisions, roadmap
 - [Architecture](docs/ARCHITECTURE.md): containers, data model, algorithms, offline sync, cost, security, scaling
 - [Decisions](docs/DECISIONS.md): the ADRs
 - [Roadmap](docs/ROADMAP.md): plan to v1 and beyond
-- [Setup](docs/SETUP.md): creating the Supabase project
+- [Setup](docs/SETUP.md): creating the Supabase project and email sending
+- [Pilot guide](docs/PILOT.md): for a team trying Spudlog on a real well
+
+The README screenshots are regenerated with `scripts/screenshots.mts`.

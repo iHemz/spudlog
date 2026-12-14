@@ -100,3 +100,11 @@ the root domain needs MX records from a forwarding service. ImprovMX's free plan
 for one domain: add the domain there, then in Vercel add MX `mx1.improvmx.com` (priority 10)
 and `mx2.improvmx.com` (priority 20), and the SPF TXT on the root:
 `v=spf1 include:spf.improvmx.com ~all`.
+
+## Adding a colleague to a company (until invites exist)
+
+They sign up and stop at **Set up your company**. Then, from the project folder:
+
+```bash
+pnpm db:add-member colleague@example.com you@example.com engineer   # or viewer, admin
+```
