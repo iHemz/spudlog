@@ -15,7 +15,10 @@ days in. Click any report date in the table to see the printed DDR.
 2. **+ New well**: name, field, rig, spud date, planned TD, and the hole sections.
 3. Copy the **day** and **depth** columns of the planned curve from your Excel plan and paste
    them in. The preview shows what was read.
-4. If the well is already drilling, open **All reports → Import CSV**, download the template, and
+4. **Team → Invite someone**: enter a colleague's email and role (engineer at the wellsite,
+   viewer for managers) and send them the link it gives you, by WhatsApp or email. They sign up
+   with that address and land in your company. The link works once, for 14 days.
+5. If the well is already drilling, open **All reports → Import CSV**, download the template, and
    bring in the earlier days. The preview checks each day before anything is saved.
 
 ## 3. Daily, at the wellsite (under 10 minutes)
@@ -37,9 +40,6 @@ days in. Click any report date in the table to see the printed DDR.
 
 ## Limits during the pilot
 
-- **One user per company for now.** Inviting colleagues into the same company is the next
-  feature. Until then, share one account between the wellsite and the office, or tell me who
-  should be added and I'll link them.
 - Depth is in **feet**, the report day runs **06:00 to 06:00**, and activity codes and NPT causes
   are a fixed list (drilling, tripping, casing, cementing, circulating, NPT, other). Your team's
   own codes come after the pilot.

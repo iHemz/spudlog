@@ -1,5 +1,6 @@
 /**
- * Adds a signed-up user to an existing company, until in-app invites exist.
+ * Adds a signed-up user to an existing company. Admins normally invite from the
+ * Team page; this is for someone who signed up without the link.
  *
  *   pnpm db:add-member colleague@example.com admin@example.com [engineer|viewer|admin]
  *

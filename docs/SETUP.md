@@ -101,9 +101,10 @@ for one domain: add the domain there, then in Vercel add MX `mx1.improvmx.com` (
 and `mx2.improvmx.com` (priority 20), and the SPF TXT on the root:
 `v=spf1 include:spf.improvmx.com ~all`.
 
-## Adding a colleague to a company (until invites exist)
+## Adding a colleague to a company
 
-They sign up and stop at **Set up your company**. Then, from the project folder:
+Admins invite from **Team** in the app. If someone signed up without the link and stopped at
+**Set up your company**, you can also add them from the project folder:
 
 ```bash
 pnpm db:add-member colleague@example.com you@example.com engineer   # or viewer, admin

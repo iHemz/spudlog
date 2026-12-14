@@ -23,12 +23,26 @@ export const companySchema = z.object({
   fullName: z.string().trim().max(120).default(""),
 });
 
+export const ROLES = ["admin", "engineer", "viewer"] as const;
+
+export const inviteSchema = z.object({
+  email,
+  role: z.enum(ROLES, { error: "Choose a role." }).default("engineer"),
+});
+
+export const joinSchema = z.object({
+  token: z.uuid("This invitation link is not valid."),
+  fullName: z.string().trim().max(120).default(""),
+});
+
 /** What a form action returns to the page: an error to fix, or a message to read. */
 export type FormState = {
   error?: string;
   message?: string;
   /** The email as typed, so the form can refill it (React resets forms after an action). */
   email?: string;
+  /** A link to show the user, e.g. a new invitation to copy and share. */
+  link?: string;
 };
 
 /** Parses FormData with a schema; returns the data or the first error message. */

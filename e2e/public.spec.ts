@@ -21,3 +21,15 @@ for (const path of ["/", "/demo", "/demo/reports/2026-12-14", "/dev/report-form"
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test("an unknown or malformed invitation link explains itself", async ({ page }) => {
+  for (const token of ["not-a-token", "8b0e7c2a-1f3d-4c5e-9a7b-6d2e1f0a9b8c"]) {
+    await page.goto(`/join/${token}`);
+    await expect(page.getByRole("heading", { name: "This link has expired" })).toBeVisible();
+  }
+});
+
+test("the team page needs a signed-in member", async ({ page }) => {
+  await page.goto("/team");
+  await expect(page).toHaveURL(/\/login\?next=%2Fteam/);
+});

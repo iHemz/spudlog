@@ -252,3 +252,84 @@ describe("save_daily_report RPC", () => {
     ).rejects.toThrow(/not allowed/);
   });
 });
+
+describe("team invitations", () => {
+  const CARL = "c0000000-0000-4000-8000-00000000000c"; // no company yet
+  const DORA = "d0000000-0000-4000-8000-00000000000d"; // no company yet
+  let token: string;
+
+  const invite = (user: string, email: string, extra = "") =>
+    as<{ token: string }>(
+      user,
+      `insert into public.invitations (company_id, email, role${extra ? ", expires_at" : ""})
+       values ($1, $2, 'engineer'${extra ? `, ${extra}` : ""}) returning token`,
+      [companyA, email],
+    );
+  const asAnon = async (sql: string, params: unknown[]) => {
+    await db.exec("set role anon;");
+    try {
+      return (await db.query(sql, params)).rows;
+    } finally {
+      await db.exec("reset role;");
+    }
+  };
+
+  beforeAll(async () => {
+    await db.exec(`insert into auth.users values ('${CARL}', 'Carl@X'), ('${DORA}', 'd@x')`);
+    [{ token }] = await invite(ALICE, "carl@x");
+  });
+
+  it("lets only the company's admins see and create invitations", async () => {
+    expect(await as(ALICE, "select email from public.invitations")).toEqual([{ email: "carl@x" }]);
+    expect(await as(VERA, "select email from public.invitations")).toEqual([]);
+    expect(await as(BOB, "select email from public.invitations")).toEqual([]);
+    await expect(invite(VERA, "x@x")).rejects.toThrow(/row-level security/);
+    await expect(invite(BOB, "x@x")).rejects.toThrow(/row-level security/);
+  });
+
+  it("shows a join link's company and role to anyone holding the token", async () => {
+    expect(await asAnon("select company_name, email, role from public.invitation_preview($1)", [token])).toEqual([
+      { company_name: "Alpha", email: "carl@x", role: "engineer" },
+    ]);
+    expect(await asAnon("select * from public.invitation_preview($1)", [crypto.randomUUID()])).toEqual([]);
+  });
+
+  it("refuses someone signed in with a different email", async () => {
+    await expect(as(DORA, "select public.accept_invitation($1)", [token])).rejects.toThrow(/different email/);
+  });
+
+  it("lists the invitation for the invited user and lets them join once", async () => {
+    expect(await as(CARL, "select company_name, role from public.my_invitations()")).toEqual([
+      { company_name: "Alpha", role: "engineer" },
+    ]);
+    await as(CARL, "select public.accept_invitation($1, 'Carl')", [token]);
+    expect(await as(CARL, "select company_id, role, full_name from public.profiles where id = $1", [CARL])).toEqual([
+      { company_id: companyA, role: "engineer", full_name: "Carl" },
+    ]);
+    expect(await as(CARL, "select id from public.wells")).not.toEqual([]); // sees Alpha's wells
+    expect((await as<{ email: string }>(ALICE, "select email from public.company_members()")).map((m) => m.email).sort()).toEqual(
+      ["Carl@X", "a@x", "v@x"],
+    );
+    expect(await as(BOB, "select email from public.company_members()")).toEqual([{ email: "b@x" }]);
+    expect(await asAnon("select * from public.invitation_preview($1)", [token])).toEqual([]);
+    await expect(as(CARL, "select public.accept_invitation($1)", [token])).rejects.toThrow(/already belongs/);
+  });
+
+  it("ignores expired invitations", async () => {
+    const [{ token: old }] = await invite(ALICE, "d@x", "now() - interval '1 day'");
+    expect(await as(DORA, "select * from public.my_invitations()")).toEqual([]);
+    await expect(as(DORA, "select public.accept_invitation($1)", [old])).rejects.toThrow(/expired/);
+  });
+
+  it("lets admins change roles and remove colleagues, but not themselves", async () => {
+    await as(ALICE, "select public.set_member_role($1, 'viewer')", [CARL]);
+    expect(await as(ALICE, "select role from public.profiles where id = $1", [CARL])).toEqual([{ role: "viewer" }]);
+    await expect(as(ALICE, "select public.set_member_role($1, 'viewer')", [ALICE])).rejects.toThrow(/your own role/);
+    await expect(as(VERA, "select public.set_member_role($1, 'admin')", [CARL])).rejects.toThrow(/only admins/);
+    await expect(as(BOB, "select public.remove_member($1)", [CARL])).rejects.toThrow(/no such member/);
+    await expect(as(ALICE, "select public.remove_member($1)", [ALICE])).rejects.toThrow(/remove yourself/);
+
+    await as(ALICE, "select public.remove_member($1)", [CARL]);
+    expect(await as(CARL, "select id from public.wells")).toEqual([]);
+  });
+});
