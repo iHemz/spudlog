@@ -69,8 +69,13 @@ As built: `src/lib/offline` keeps an outbox in IndexedDB, keyed by report id, an
 while anything waits. Each report comes back `created`, `updated`, `stale` (a replay),
 `conflict` (a newer edit won; the device copy is kept and flagged) or `rejected` (kept and
 flagged with the reasons). The report checks also run on the device, so most mistakes are
-caught before anything is queued. Not yet covered: opening the app with no connection at all,
-which needs a service worker to cache the pages.
+caught before anything is queued.
+
+Opening the app with no signal: `public/sw.js`, a hand-written service worker (no library, no
+build step). Pages are network-first with the last copy as fallback, hashed static files are
+cache-first, and the API is never cached. Opening the wells list with signal saves every well
+and its report form on the device. Cached pages hold company data, so sign-out clears them. A
+new report's id is made on the device, so a form opened from the cache never reuses one.
 
 ## ADR-006: Vitest instead of Jest
 

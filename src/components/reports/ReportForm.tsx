@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/auth/LoginForm";
-import { checkReportHours } from "@/lib/drilling/calc";
+import { addDays, checkReportHours } from "@/lib/drilling/calc";
 import {
   REPORT_START,
   checkReport,
@@ -59,9 +59,15 @@ export function ReportForm(props: {
   isEdit: boolean;
   sections: { id: string; label: string }[];
 }) {
-  const { initial, well, reports } = props;
+  const { initial, well } = props;
   const router = useRouter();
-  const [reportId, setReportId] = useState(initial.id);
+  // A new report gets its id here, on the device: the page may have been
+  // opened from the offline cache, where a server-made id would repeat.
+  const [reportId, setReportId] = useState(() =>
+    props.isEdit || typeof crypto === "undefined" ? initial.id : crypto.randomUUID(),
+  );
+  /** Reports saved on this device but not yet synced, for this well. */
+  const [deviceReports, setDeviceReports] = useState<DailyReport[]>([]);
   const [head, setHead] = useState(() => headOf(initial));
   const [lines, setLines] = useState<Row[]>(() => rowsOf(initial));
   const [errors, setErrors] = useState<string[]>([]);
@@ -69,20 +75,27 @@ export function ReportForm(props: {
   const [unsent, setUnsent] = useState<OutboxEntry | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // An unsent copy of this report on the device (saved offline, or refused)?
+  // What this device holds for the well: an unsent copy of this report, and
+  // other reports still waiting to sync (offline days build on each other).
   useEffect(() => {
     listOutbox()
-      .then((all) =>
-        all.find(
-          (e) =>
-            e.userId === props.userId &&
-            e.wellId === well.id &&
-            (e.id === initial.id || e.report.reportDate === initial.reportDate),
-        ),
-      )
-      .then((e) => setUnsent(e ?? null))
+      .then((all) => {
+        const mine = all.filter((e) => e.userId === props.userId && e.wellId === well.id);
+        setUnsent(mine.find((e) => e.id === initial.id || e.report.reportDate === initial.reportDate) ?? null);
+        const waiting = mine.filter((e) => e.state === "pending" && e.id !== initial.id);
+        setDeviceReports(waiting.map((e) => asDailyReport(e.report, well.id)));
+        // A new report opened from the cache starts after the last day saved offline.
+        const latest = waiting.map((e) => e.report.reportDate).sort().at(-1);
+        if (!props.isEdit && latest && latest >= initial.reportDate) {
+          setHead((h) => (h.reportDate === initial.reportDate ? { ...h, reportDate: addDays(latest, 1) } : h));
+        }
+      })
       .catch(() => setUnsent(null));
-  }, [props.userId, well.id, initial.id, initial.reportDate]);
+  }, [props.userId, props.isEdit, well.id, initial.id, initial.reportDate]);
+
+  // Server reports, overlaid with newer copies waiting on this device.
+  const deviceIds = new Set(deviceReports.map((r) => r.id));
+  const reports = [...props.reports.filter((r) => !deviceIds.has(r.id)), ...deviceReports];
 
   function restore(entry: OutboxEntry) {
     setReportId(entry.id);
@@ -328,6 +341,21 @@ export function ReportForm(props: {
       </button>
     </form>
   );
+}
+
+function asDailyReport(r: ReportInput, wellId: string): DailyReport {
+  return {
+    id: r.id,
+    wellId,
+    reportDate: r.reportDate,
+    depth0600Ft: r.depth0600Ft,
+    footageFt: 0,
+    sectionId: r.sectionId,
+    mudWeightPpg: r.mudWeightPpg,
+    lossesBbl: r.lossesBbl,
+    bitBha: r.bitBha,
+    remarks: r.remarks,
+  };
 }
 
 function headOf(r: ReportInput) {
