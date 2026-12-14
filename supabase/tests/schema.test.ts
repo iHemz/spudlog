@@ -205,3 +205,50 @@ describe("well setup RPC", () => {
     await expect(create(ALICE, "A-2", [])).rejects.toThrow(/wells_company_id_name_key/);
   });
 });
+
+describe("save_daily_report RPC", () => {
+  const id = "88888888-8888-4888-8888-888888888888";
+  const npt = (hours: number) => [
+    {
+      start_at: "2026-12-04T10:00:00Z",
+      end_at: "2026-12-04T12:00:00Z",
+      hours,
+      category: "equipment",
+      vendor: " Atlas ",
+      description: "top drive",
+    },
+  ];
+  const save = (user: string, r: object, events: object[]) =>
+    as<{ r: string }>(user, "select public.save_daily_report($1::jsonb, $2::jsonb, $3::jsonb) as r", [
+      JSON.stringify(r),
+      JSON.stringify(lines),
+      JSON.stringify(events),
+    ]).then((rows) => rows[0].r);
+  const events = () =>
+    as<{ hours: string; vendor: string }>(
+      ALICE,
+      "select hours::text, vendor from public.npt_events where report_id = $1",
+      [id],
+    );
+
+  it("saves NPT with the report and replaces it on a newer edit", async () => {
+    const r = report({ id, report_date: "2026-12-05", client_updated_at: "2026-12-05T06:10:00Z" });
+    expect(await save(ALICE, r, npt(2))).toBe("created");
+    expect(await events()).toEqual([{ hours: "2.00", vendor: "Atlas" }]);
+
+    expect(await save(ALICE, { ...r, client_updated_at: "2026-12-05T07:00:00Z" }, npt(1.5))).toBe("updated");
+    expect(await events()).toEqual([{ hours: "1.50", vendor: "Atlas" }]);
+  });
+
+  it("leaves NPT alone when the edit is stale", async () => {
+    const r = report({ id, report_date: "2026-12-05", client_updated_at: "2026-12-05T06:30:00Z" });
+    expect(await save(ALICE, r, [])).toBe("stale");
+    expect(await events()).toHaveLength(1);
+  });
+
+  it("refuses viewers", async () => {
+    await expect(
+      save(VERA, report({ id: "99999999-9999-4999-8999-999999999999", report_date: "2026-12-06" }), []),
+    ).rejects.toThrow(/not allowed/);
+  });
+});

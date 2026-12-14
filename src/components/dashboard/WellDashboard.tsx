@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   lookahead,
@@ -18,8 +19,17 @@ import {
 } from "@/lib/format";
 import { PlanVsActualChart } from "./PlanVsActualChart";
 
-/** The well dashboard. Everything on it is computed from the DDR rows. */
-export function WellDashboard({ data }: { data: WellData }) {
+/**
+ * The well dashboard. Everything on it is computed from the DDR rows.
+ * `reportHref` makes each report date a link (to edit it); the public demo omits it.
+ */
+export function WellDashboard({
+  data,
+  reportHref,
+}: {
+  data: WellData;
+  reportHref?: (reportDate: string) => string;
+}) {
   const { well, sections, plan, reports, activities, nptEvents } = data;
   const la = lookahead(well, plan, reports);
   const npt = nptSummary(nptEvents, activities, reports.length);
@@ -109,7 +119,13 @@ export function WellDashboard({ data }: { data: WellData }) {
           rows={sortReports(reports)
             .reverse()
             .map((r) => [
-              formatDate(r.reportDate),
+              reportHref ? (
+                <Link href={reportHref(r.reportDate)} className="text-orange-700 underline">
+                  {formatDate(r.reportDate)}
+                </Link>
+              ) : (
+                formatDate(r.reportDate)
+              ),
               formatFt(r.depth0600Ft),
               formatFt(r.footageFt),
               r.mudWeightPpg ?? "—",

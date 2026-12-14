@@ -22,19 +22,30 @@ export default function WellPage({ params }: PageProps<"/wells/[id]">) {
 }
 
 async function Well({ params }: { params: PageProps<"/wells/[id]">["params"] }) {
-  await requireMember();
+  const member = await requireMember();
   const { id } = await params;
   const data = await loadWell(id);
   if (!data) notFound();
 
+  const canWrite = member.role !== "viewer";
   return (
     <>
+      {canWrite && (
+        <div className="mb-4 flex justify-end">
+          <Link href={`/wells/${id}/report`} className="rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
+            + New daily report
+          </Link>
+        </div>
+      )}
       {data.reports.length === 0 && (
         <p className="mb-4 rounded-md bg-sky-50 px-3 py-2 text-sm text-sky-900">
           No daily reports yet. The chart shows the plan; actual depth appears as reports come in.
         </p>
       )}
-      <WellDashboard data={data} />
+      <WellDashboard
+        data={data}
+        reportHref={canWrite ? (date) => `/wells/${id}/report?date=${date}` : undefined}
+      />
     </>
   );
 }
