@@ -55,6 +55,7 @@ beforeAll(async () => {
   await db.exec(`
     create role anon nologin;
     create role authenticated nologin;
+    create role service_role nologin bypassrls;
     create schema auth;
     create table auth.users (id uuid primary key, email text);
     create function auth.uid() returns uuid language sql stable as
@@ -64,10 +65,9 @@ beforeAll(async () => {
   for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort()) {
     await db.exec(readFileSync(join(MIGRATIONS, file), "utf8"));
   }
-  // Supabase grants table privileges to these roles; RLS then narrows them.
+  // No grants here on purpose: like a new Supabase project, the API roles get
+  // only what the migrations grant, so a missing grant fails these tests.
   await db.exec(`
-    grant usage on schema public to authenticated;
-    grant all on all tables in schema public to authenticated;
     insert into auth.users values ('${ALICE}', 'a@x'), ('${BOB}', 'b@x'), ('${VERA}', 'v@x');
   `);
 
@@ -124,6 +124,27 @@ describe("tenancy", () => {
     await expect(
       sync(BOB, report({ id: "55555555-5555-4555-8555-555555555555", report_date: "2026-12-02" })),
     ).rejects.toThrow(/foreign key/);
+  });
+});
+
+describe("privileges", () => {
+  it("gives signed-out visitors no access to any table", async () => {
+    await db.exec("set role anon;");
+    try {
+      await expect(db.query("select id from public.wells")).rejects.toThrow(/permission denied/);
+    } finally {
+      await db.exec("reset role;");
+    }
+  });
+
+  it("lets the secret key's role read everything", async () => {
+    await db.exec("set role service_role;");
+    try {
+      const rows = (await db.query("select id from public.companies")).rows;
+      expect(rows).toHaveLength(2);
+    } finally {
+      await db.exec("reset role;");
+    }
   });
 });
 

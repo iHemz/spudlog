@@ -7,8 +7,8 @@ wellsite engineer files the daily drilling report (DDR) on a phone in under ten 
 offline. The office sees planned vs actual depth, NPT by vendor and category, ROP by section and
 a projected finish date, all computed from those reports with no manual charting.
 
-**Live demo:** `/demo` shows a fictional 9,500 ft land well, 14 days in, 1.6 days behind plan.
-No login needed.
+**Live demo:** [spudlog.williamsab.dev/demo](https://spudlog.williamsab.dev/demo) shows a
+fictional 9,500 ft land well, 14 days in, 1.6 days behind plan. No login needed.
 
 > Status: early build. The demo dashboard, drilling calculations, database schema and sign-in
 > are done; well setup, the DDR form and offline sync are next. See [docs/ROADMAP.md](docs/ROADMAP.md).
