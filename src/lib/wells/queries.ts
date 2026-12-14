@@ -7,6 +7,7 @@ import type {
   WellData,
   WellStatus,
 } from "@/lib/drilling/types";
+import { withFootage } from "@/lib/drilling/calc";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /*
@@ -70,7 +71,7 @@ export async function listWells(): Promise<WellListItem[]> {
   return (data as Row[]).map((r) => ({
     well: toWell(r),
     plan: toPlan(r.plan_points as Row[]),
-    reports: (r.daily_reports as Row[]).map(toReport),
+    reports: withFootage((r.daily_reports as Row[]).map(toReport)),
   }));
 }
 
@@ -112,7 +113,7 @@ export async function loadWell(id: string): Promise<WellData | null> {
       }))
       .sort((a, b) => a.plannedStartFt - b.plannedStartFt),
     plan: toPlan(well.plan_points as Row[]),
-    reports: reports.map(toReport),
+    reports: withFootage(reports.map(toReport)),
     activities: reports.flatMap((r) =>
       ((r.report_activities as Row[]) ?? []).map((a) => ({
         id: str(a.id),

@@ -39,6 +39,21 @@ export function sortReports(reports: DailyReport[]): DailyReport[] {
   return [...reports].sort((a, b) => a.reportDate.localeCompare(b.reportDate));
 }
 
+/**
+ * Reports in date order with footage worked out from the depths: each day's
+ * 06:00 depth less the day before's (the first day from 0 ft). Footage is
+ * derived, never trusted from storage (ADR-004), so correcting an old depth
+ * fixes the next day's footage too.
+ */
+export function withFootage(reports: DailyReport[]): DailyReport[] {
+  let previousDepth = 0;
+  return sortReports(reports).map((r) => {
+    const footageFt = Math.max(0, round(r.depth0600Ft - previousDepth));
+    previousDepth = r.depth0600Ft;
+    return { ...r, footageFt };
+  });
+}
+
 /* ------------------------------------------------------------------ */
 /* Daily report checks                                                 */
 /* ------------------------------------------------------------------ */

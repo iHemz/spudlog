@@ -30,13 +30,16 @@ async function Well({ params }: { params: PageProps<"/wells/[id]">["params"] }) 
   const canWrite = member.role !== "viewer";
   return (
     <>
-      {canWrite && (
-        <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex flex-wrap justify-end gap-2">
+        <Link href={`/wells/${id}/reports`} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+          All reports
+        </Link>
+        {canWrite && (
           <Link href={`/wells/${id}/report`} className="rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
             + New daily report
           </Link>
-        </div>
-      )}
+        )}
+      </div>
       {data.reports.length === 0 && (
         <p className="mb-4 rounded-md bg-sky-50 px-3 py-2 text-sm text-sky-900">
           No daily reports yet. The chart shows the plan; actual depth appears as reports come in.
@@ -44,7 +47,7 @@ async function Well({ params }: { params: PageProps<"/wells/[id]">["params"] }) 
       )}
       <WellDashboard
         data={data}
-        reportHref={canWrite ? (date) => `/wells/${id}/report?date=${date}` : undefined}
+        reportHref={(date) => `/wells/${id}/reports/${date}`}
       />
     </>
   );

@@ -7,7 +7,7 @@ import { SignOutButton } from "./SignOutButton";
 /** Top bar of the signed-in app. The member details stream in; the bar itself is static. */
 export function AppHeader() {
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b border-slate-200 bg-white print:hidden">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link href="/wells" className="text-sm font-semibold uppercase tracking-widest text-orange-600">
           Spudlog

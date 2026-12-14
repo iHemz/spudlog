@@ -25,7 +25,7 @@ Deployed early: https://spudlog.williamsab.dev (also spudlog.vercel.app), on Ver
 | 2 · Wed 16 Dec | ✅ Wells list with depth, day and behind/ahead; new-well form (sections, plan pasted from Excel with live preview), saved in one transaction by `create_well`; well page on the dashboard components. Apply migration `20261216000000_create_well.sql` |
 | 3 · Thu 17 Dec | ✅ DDR form (new and edit): header, chained activity lines, live 24-hour check, NPT cause and vendor inline, prefill from the previous report; `save_daily_report` stores report, lines and NPT in one transaction. Apply migration `20261217000000_save_daily_report.sql` |
 | 4 · Fri 18 Dec | ✅ Offline outbox (IndexedDB) + `POST /api/v1/sync/reports`; header badge (waiting / needs attention / offline) with retry; conflict and refusal flags; report checks run on the device. No migration. Service worker: the app and every well's report form open with no signal, once the wells list has been opened with signal; installable to the home screen |
-| 5 · Mon 21 Dec | Authenticated well dashboard (reuses the demo components); reports history; Excel export (SheetJS); print-styled DDR |
+| 5 · Mon 21 Dec | ✅ Reports history (day, footage, ROP, NPT, hours check); printable A4 DDR, also public for the demo well; Excel export `GET /api/v1/wells/{id}/export` (6 sheets); footage derived from depths on read, so correcting an old depth fixes the next day. No migration |
 | 6 · Tue 22 Dec | CSV day import; Playwright test of the report form; mobile pass; deploy to Vercel; README screenshots; send to Victor |
 
 ## v1.1 (after Victor's feedback)
