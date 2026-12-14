@@ -1,0 +1,48 @@
+# Roadmap
+
+The scope planned v1 for Thursday 3 December 2026. That date has passed, so this is the
+re-plan from Monday 14 December 2026, in working days. Each day ends with something that runs.
+
+## Done (14 Dec)
+
+- Repo, Next.js 16 + TypeScript + Tailwind, Vitest, CI workflow
+- Domain module `src/lib/drilling`: types, ROP, NPT summary (with the unclassified-line rule),
+  plan interpolation, plan-scaled lookahead, 24-hour check, Excel/CSV plan parser (23 tests)
+- Postgres schema: 8 tables, RLS, composite tenant keys, `bootstrap_company`,
+  idempotent `upsert_daily_report`; 6 tests run it in an in-process Postgres (PGlite) and
+  check tenancy, roles and sync, with no Docker
+- Demo well (9,500 ft, 4 sections, 25 planned days, 14 reports, NPT) and public `/demo` dashboard
+- `GET /api/v1/demo/well`; seed script for the database
+- Analysis, architecture and decisions docs
+
+## v1 (target: Tuesday 22 December 2026)
+
+| Day | Deliverable |
+| --- | --- |
+| 1 · Tue 15 Dec | Supabase project (free), apply migration, login (password + magic link), `bootstrap_company`, proxy session refresh |
+| 2 · Wed 16 Dec | Wells list with summaries; well setup with sections and plan paste (parser already done) |
+| 3 · Thu 17 Dec | DDR form: header, activity lines, live 24-hour check, NPT fields inline, prefill from yesterday |
+| 4 · Fri 18 Dec | Offline queue (IndexedDB) + `POST /api/v1/sync/reports`; "Saved offline / Synced" status; conflict flag |
+| 5 · Mon 21 Dec | Authenticated well dashboard (reuses the demo components); reports history; Excel export (SheetJS); print-styled DDR |
+| 6 · Tue 22 Dec | CSV day import; Playwright test of the report form; mobile pass; deploy to Vercel; README screenshots; send to Victor |
+
+## v1.1 (after Victor's feedback)
+
+- Activity codes and NPT categories per company (answers to the open questions)
+- Metres / midnight display settings
+- Audit log of edits (triggers), needed once contractors dispute NPT
+- Invite users by email; admin screen for roles
+- GitHub Actions: nightly `pg_dump` backup and weekly keep-alive for the free database
+- OpenAPI document for `/api/v1`
+
+## Later products (out of scope for v1)
+
+Cost and AFE tracking; OCTG inventory and tallies; directional surveys; live rig data (WITSML).
+
+## Open questions for Victor
+
+- Which activity codes and NPT categories does his team actually use?
+- Is depth reported at 06:00 or midnight, in feet or metres?
+- What must a DDR export look like for the client or regulator?
+- Can he share a blank or anonymised DDR and NPT sheet to model the import on?
+- Would he test v1 on a real well's numbers, with names removed?

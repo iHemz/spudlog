@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Spudlog
 
-## Getting Started
+**The daily drilling report, without the Excel workbook.**
 
-First, run the development server:
+Spudlog replaces the workbooks a well engineering team uses to track a well day by day. The
+wellsite engineer files the daily drilling report (DDR) on a phone in under ten minutes, even
+offline. The office sees planned vs actual depth, NPT by vendor and category, ROP by section and
+a projected finish date, all computed from those reports with no manual charting.
+
+**Live demo:** `/demo` shows a fictional 9,500 ft land well, 14 days in, 1.6 days behind plan.
+No login needed.
+
+> Status: early build. The demo dashboard, the drilling calculations and the database schema
+> are done; login, the DDR form and offline sync are next. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## What it does (v1)
+
+| Feature | Fallback when something fails |
+| --- | --- |
+| Wells, hole sections and the planned days-vs-depth curve | Paste the plan from Excel |
+| Daily drilling report with activity lines and a 24-hour check | Saved on the device, synced later; CSV import |
+| NPT log by category and vendor | NPT as a DDR line, reclassified later |
+| Planned vs actual chart | The same numbers as a table; Excel export |
+| NPT and ROP views | Sortable tables |
+| Lookahead finish date | The plan's date, labelled, when data is thin |
+| Excel export and printable DDR | CSV; print the page |
+
+## Stack
+
+Next.js 16 (App Router) · TypeScript · Tailwind · Supabase (Postgres, Auth, Row Level
+Security) · Recharts · SheetJS · IndexedDB · Vitest · Vercel. Runs entirely on free tiers.
+
+Why these, and why REST rather than GraphQL, gRPC or tRPC: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Run it
+
+Needs Node 22+ and pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev            # http://localhost:3000, the demo works with no setup
+pnpm test           # the drilling calculations
+pnpm check          # typecheck, lint, test, build: what CI runs
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With a database (Docker for the local Supabase stack):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm db:start       # local Supabase; prints the URL and keys
+cp .env.example .env.local   # paste them in
+pnpm db:reset       # applies supabase/migrations
+pnpm db:seed        # loads the demo company and well
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Layout
 
-## Learn More
+```
+src/lib/drilling/      Domain: types, calculations, plan import, demo well (pure TS, tested)
+src/components/        React components by feature
+src/app/               Routes: pages, /demo, /api/v1
+supabase/migrations/   Schema, Row Level Security, RPCs
+scripts/               Seed script
+docs/                  Analysis, architecture, decisions, roadmap
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Docs
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Systems analysis](docs/ANALYSIS.md): problem, stakeholders, requirements, feasibility, gaps in the scope
+- [Architecture](docs/ARCHITECTURE.md): containers, data model, algorithms, offline sync, cost, security, scaling
+- [Decisions](docs/DECISIONS.md): the ADRs
+- [Roadmap](docs/ROADMAP.md): plan to v1 and beyond

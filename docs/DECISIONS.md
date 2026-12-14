@@ -1,0 +1,83 @@
+# Decisions
+
+Short architecture decision records: what was decided, why, and what would change it.
+
+## ADR-001: REST, not GraphQL, gRPC or tRPC
+
+**Decision.** The app has two kinds of traffic, and they get different treatment:
+
+- **Pages read through Server Components**, which query Postgres directly (with RLS) and
+  compute the dashboard on the server. No API hop and no client-side data fetching for reads.
+- **Everything that crosses a boundary is a versioned REST API under `/api/v1`**: the offline
+  sync queue, Excel/CSV exports and imports, and future integrations with an operator's
+  systems. JSON, request and response validated with Zod, documented as OpenAPI.
+
+**Why REST here.**
+
+| Option | Fit for this product |
+| --- | --- |
+| **REST** | Every client can call it: the offline queue, a script in the operator's IT team, Power BI, Excel's "Get data from web". Idempotent `PUT`/upsert semantics are exactly what offline sync needs. HTTP caching works on exports. Plain to document (OpenAPI) and to secure. |
+| GraphQL | Shines when many clients need different slices of a large graph. Here there are a handful of fixed screens over a small, flat model. It would add a schema layer, resolvers, N+1 risk and harder HTTP caching, for flexibility nobody needs. |
+| gRPC | Built for service-to-service traffic. Browsers can't call it without a grpc-web proxy, which is one more thing to host and break on a rig's link. Right tool only for a future high-rate sensor ingest service (WITSML), between servers. |
+| tRPC | Excellent type safety, but only for TypeScript clients in the same repo, and Server Components and Server Actions already give the app typed calls. It offers no contract an operator's IT team or another language can use, which is the point of the external API. |
+
+**Scalability and efficiency.** Request volume is small (one DDR per rig per day), so the
+protocol is not the bottleneck at any realistic scale. What matters is fewer round trips (the
+dashboard is computed in one server render, not assembled from many API calls) and payload
+size on a poor link (the sync sends one report at a time, and only on change).
+
+**For the portfolio.** "Designed a versioned REST API with an OpenAPI contract and idempotent
+offline sync, kept GraphQL, gRPC and tRPC out on purpose" shows judgement, which is a senior
+signal. REST and OpenAPI are also the skills most job descriptions ask for. Knowing where gRPC
+*would* fit (a WITSML ingest service) is the better interview answer than using it everywhere.
+
+**Revisit if** a third-party developer ecosystem wants flexible queries (consider GraphQL over
+the same domain module), or live rig data comes into scope (gRPC or MQTT for that ingest
+service only).
+
+## ADR-002: One Next.js app, no separate backend
+
+Next.js serves the UI, the REST API and the server-side computation. A separate Python or Node
+service would double the deployables, the free-tier limits to track and the CI pipelines, with
+no requirement that needs it. The domain logic lives in `src/lib/drilling`, free of framework
+code, so it can be lifted out if a separate service is ever needed.
+
+## ADR-003: Supabase for Postgres, Auth and RLS
+
+One free service gives a real Postgres, authentication with magic links, and row-level security
+for multi-tenancy. Tenancy enforced in the database is safer than tenancy enforced in app code,
+and it is a strong point in a pitch to an operator's IT security review. The schema is plain
+SQL, so moving to any Postgres host (Neon, RDS, an operator's own server) is a dump and restore;
+only Auth would need replacing.
+
+## ADR-004: Compute derived numbers, never store them
+
+ROP, cumulative days, NPT totals and the lookahead are pure functions of the reports. Storing
+them would let them drift from the source (an edited DDR, a reclassified NPT event). Computing
+them costs milliseconds at this data size, and it puts every formula in one unit-tested module.
+
+## ADR-005: Offline with an IndexedDB queue and device-generated ids
+
+The engineer's report is saved on the device first, then replayed to the server. Ids are
+UUIDs made on the device, so a replay is idempotent; the server upsert runs in one transaction
+and keeps the newer edit. A full offline-first database (PouchDB, RxDB, PowerSync) was rejected:
+each report has one author, so conflicts are rare and a simple rule resolves them, and those
+tools add weight or a paid sync service.
+
+## ADR-006: Vitest instead of Jest
+
+The scope named Jest. Vitest has the same `describe/it/expect` API, runs TypeScript with no
+Babel config, is several times faster, and is what the other projects in this portfolio use.
+Playwright stays for the end-to-end test of the report form.
+
+## ADR-007: Feet and 06:00 as stored units
+
+Depth is stored in feet and the report day runs 06:00 to 06:00, as scoped. If Victor's team
+reports in metres or at midnight, the conversion is a display setting per company; history does
+not need migrating. (Open question in the scope.)
+
+## ADR-008: Static public demo
+
+`/demo` renders the dashboard from an in-code demo well at build time: no login, no database.
+The pitch link loads instantly and still works if the free database has paused. The same demo
+data seeds the database (`pnpm db:seed`), so the demo and the real app tell the same story.
