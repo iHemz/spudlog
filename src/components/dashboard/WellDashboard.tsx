@@ -21,7 +21,7 @@ import { PlanVsActualChart } from "./PlanVsActualChart";
 
 /**
  * The well dashboard. Everything on it is computed from the DDR rows.
- * `reportHref` makes each report date a link (to edit it); the public demo omits it.
+ * `reportHref` makes each report date a link to that report; the public demo omits it.
  */
 export function WellDashboard({
   data,

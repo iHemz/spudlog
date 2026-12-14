@@ -16,7 +16,7 @@ export default function DemoPage() {
       <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
         Demo data: a fictional land well. <Link href="/" className="underline">Back to Spudlog</Link>
       </p>
-      <WellDashboard data={demoWell()} />
+      <WellDashboard data={demoWell()} reportHref={(date) => `/demo/reports/${date}`} />
     </main>
   );
 }
