@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { requireMember } from "@/lib/auth/session";
+import { OutboxStatus } from "./OutboxStatus";
 
 /** Top bar of the signed-in app. The member details stream in; the bar itself is static. */
 export function AppHeader() {
@@ -23,6 +24,7 @@ async function MemberMenu() {
   const member = await requireMember();
   return (
     <div className="flex items-center gap-3 text-sm">
+      <OutboxStatus userId={member.userId} />
       <span className="hidden text-right sm:block">
         <span className="block font-medium">{member.company.name}</span>
         <span className="block text-xs text-slate-500">
