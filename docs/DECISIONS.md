@@ -64,6 +64,14 @@ and keeps the newer edit. A full offline-first database (PouchDB, RxDB, PowerSyn
 each report has one author, so conflicts are rare and a simple rule resolves them, and those
 tools add weight or a paid sync service.
 
+As built: `src/lib/offline` keeps an outbox in IndexedDB, keyed by report id, and sends it to
+`POST /api/v1/sync/reports` on save, on reconnect, when the tab returns, and every minute
+while anything waits. Each report comes back `created`, `updated`, `stale` (a replay),
+`conflict` (a newer edit won; the device copy is kept and flagged) or `rejected` (kept and
+flagged with the reasons). The report checks also run on the device, so most mistakes are
+caught before anything is queued. Not yet covered: opening the app with no connection at all,
+which needs a service worker to cache the pages.
+
 ## ADR-006: Vitest instead of Jest
 
 The scope named Jest. Vitest has the same `describe/it/expect` API, runs TypeScript with no

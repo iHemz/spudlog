@@ -6,7 +6,6 @@ import { ReportForm } from "@/components/reports/ReportForm";
 import { requireMember } from "@/lib/auth/session";
 import {
   nextReportDefaults,
-  previousReport,
   reportClockToTimestamp,
   type ReportInput,
 } from "@/lib/drilling/dailyReport";
@@ -34,7 +33,8 @@ async function Report({ params, searchParams }: PageProps<"/wells/[id]/report">)
 
   const existing = typeof date === "string" ? data.reports.find((r) => r.reportDate === date) : undefined;
   const initial = existing ? fromSaved(data, existing.id) : blank(data);
-  const previous = previousReport(data.reports, initial.reportDate);
+  // A date with no saved report (e.g. one still on the device): start that day.
+  if (!existing && typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)) initial.reportDate = date;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -48,10 +48,11 @@ async function Report({ params, searchParams }: PageProps<"/wells/[id]/report">)
         <p className="text-sm text-slate-600">Viewers can&apos;t write reports.</p>
       ) : (
         <ReportForm
-          wellId={id}
+          userId={member.userId}
+          well={data.well}
+          reports={data.reports}
           initial={initial}
           isEdit={Boolean(existing)}
-          previous={previous ? { date: previous.reportDate, depthFt: previous.depth0600Ft } : null}
           sections={data.sections.map((s) => ({
             id: s.id,
             label: `${formatInches(s.sizeIn)} (${s.plannedStartFt}–${s.plannedEndFt} ft)`,

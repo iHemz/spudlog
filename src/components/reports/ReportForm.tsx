@@ -1,11 +1,27 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
-import { saveReport } from "@/app/wells/[id]/report/actions";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Alert } from "@/components/auth/LoginForm";
 import { checkReportHours } from "@/lib/drilling/calc";
-import { REPORT_START, lineHours, type LineInput, type ReportInput } from "@/lib/drilling/dailyReport";
-import { ACTIVITY_CODES, NPT_CATEGORIES, type ActivityCode, type NptCategory } from "@/lib/drilling/types";
+import {
+  REPORT_START,
+  checkReport,
+  lineHours,
+  previousReport,
+  type LineInput,
+  type ReportInput,
+} from "@/lib/drilling/dailyReport";
+import {
+  ACTIVITY_CODES,
+  NPT_CATEGORIES,
+  type ActivityCode,
+  type DailyReport,
+  type NptCategory,
+  type Well,
+} from "@/lib/drilling/types";
+import type { OutboxEntry } from "@/lib/offline/outbox";
+import { listOutbox, putInOutbox, syncOutbox } from "@/lib/offline/outboxStore";
 import { formatFt, formatNumber } from "@/lib/format";
 
 const input =
@@ -30,31 +46,51 @@ const show = (n: number | null) => (n === null || Number.isNaN(n) ? "" : String(
 
 /**
  * The daily drilling report. Lines chain: each starts where the last ended,
- * and the total must reach 24 h before it can be saved. All inputs are
- * controlled, so an error or a dropped connection loses nothing typed.
+ * and the total must reach 24 h before it can be saved. The checks run here
+ * as well as on the server, so they work offline. All inputs are controlled,
+ * so an error or a dropped connection loses nothing typed.
  */
 export function ReportForm(props: {
-  wellId: string;
+  userId: string;
+  well: Well;
+  /** The well's saved reports, so the checks run on the device, offline too. */
+  reports: DailyReport[];
   initial: ReportInput;
   isEdit: boolean;
-  previous: { date: string; depthFt: number } | null;
   sections: { id: string; label: string }[];
 }) {
-  const { initial, previous } = props;
-  const [head, setHead] = useState({
-    reportDate: initial.reportDate,
-    depth: show(initial.depth0600Ft),
-    sectionId: initial.sectionId ?? "",
-    mudWeight: show(initial.mudWeightPpg),
-    losses: show(initial.lossesBbl),
-    bitBha: initial.bitBha,
-    remarks: initial.remarks,
-  });
-  const [lines, setLines] = useState<Row[]>(() =>
-    initial.lines.length ? initial.lines.map((l) => row(l)) : [row()],
-  );
+  const { initial, well, reports } = props;
+  const router = useRouter();
+  const [reportId, setReportId] = useState(initial.id);
+  const [head, setHead] = useState(() => headOf(initial));
+  const [lines, setLines] = useState<Row[]>(() => rowsOf(initial));
   const [errors, setErrors] = useState<string[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [unsent, setUnsent] = useState<OutboxEntry | null>(null);
   const [pending, startTransition] = useTransition();
+
+  // An unsent copy of this report on the device (saved offline, or refused)?
+  useEffect(() => {
+    listOutbox()
+      .then((all) =>
+        all.find(
+          (e) =>
+            e.userId === props.userId &&
+            e.wellId === well.id &&
+            (e.id === initial.id || e.report.reportDate === initial.reportDate),
+        ),
+      )
+      .then((e) => setUnsent(e ?? null))
+      .catch(() => setUnsent(null));
+  }, [props.userId, well.id, initial.id, initial.reportDate]);
+
+  function restore(entry: OutboxEntry) {
+    setReportId(entry.id);
+    setHead(headOf(entry.report));
+    setLines(rowsOf(entry.report));
+    setErrors(entry.errors);
+    setUnsent(null);
+  }
 
   const set = (name: keyof typeof head) => (e: { target: { value: string } }) =>
     setHead((h) => ({ ...h, [name]: e.target.value }));
@@ -79,13 +115,19 @@ export function ReportForm(props: {
 
   const hours = checkReportHours(lines.map((l) => ({ hours: lineHours(l) })));
   const depth = numOrNull(head.depth);
-  const footage = depth !== null && previous ? depth - previous.depthFt : null;
+  const previous = previousReport(reports, head.reportDate);
+  const footage = depth !== null && previous ? depth - previous.depth0600Ft : null;
 
+  /**
+   * Save = write to the device first, then try to send. Offline, the report
+   * waits in the outbox and the header sends it when the connection returns.
+   */
   function submit(event: React.FormEvent) {
     event.preventDefault();
     setErrors([]);
+    setNotice(null);
     const report: ReportInput = {
-      id: initial.id,
+      id: reportId,
       reportDate: head.reportDate,
       depth0600Ft: depth ?? Number.NaN,
       sectionId: head.sectionId || null,
@@ -95,22 +137,67 @@ export function ReportForm(props: {
       remarks: head.remarks,
       lines: lines.map(({ key, ...l }) => (void key, l)),
     };
+    const problems = checkReport(report, { well, reports });
+    if (problems.length) {
+      setErrors(problems);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
     startTransition(async () => {
       try {
-        const result = await saveReport(props.wellId, report, new Date().toISOString());
-        if (result?.errors.length) {
-          setErrors(result.errors);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-      } catch (e) {
-        if (isRedirect(e)) throw e;
-        setErrors(["Couldn't reach the server. Check your connection; nothing you typed is lost."]);
+        await putInOutbox({
+          id: reportId,
+          userId: props.userId,
+          wellId: well.id,
+          wellName: well.name,
+          clientUpdatedAt: new Date().toISOString(),
+          report,
+          state: "pending",
+          errors: [],
+        });
+      } catch {
+        setErrors(["This browser can't store the report on the device (private mode?). Nothing was saved."]);
+        return;
       }
+
+      const run = await syncOutbox(props.userId);
+      if (run.kind === "offline") {
+        setNotice("Saved on this device. It will be sent automatically when you're back online.");
+      } else if (run.kind === "signed-out") {
+        setNotice("Saved on this device. Sign in again and it will be sent.");
+      } else {
+        const result = run.results.get(reportId);
+        if (!result || result.status === "conflict" || result.status === "rejected") {
+          setErrors(
+            result?.errors?.length
+              ? result.errors
+              : result?.status === "conflict"
+                ? ["Someone saved a newer version of this report, so this edit was not applied."]
+                : ["The report was kept on this device; it will be sent again shortly."],
+          );
+        } else {
+          router.push(`/wells/${well.id}`);
+          router.refresh();
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
   return (
     <form onSubmit={submit} className="space-y-6">
+      {unsent && (
+        <div className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          This device has an unsent version of this report
+          {unsent.state === "pending" ? " waiting to sync" : unsent.state === "conflict" ? " that conflicted" : " that was refused"}.{" "}
+          <button type="button" onClick={() => restore(unsent)} className="font-medium underline">
+            Open it
+          </button>
+        </div>
+      )}
+      {notice && <Alert kind="info">{notice}</Alert>}
       {errors.length > 0 && (
         <Alert kind="error">
           <p className="font-medium">Please fix {errors.length === 1 ? "this" : "these"}:</p>
@@ -136,7 +223,7 @@ export function ReportForm(props: {
               {footage === null ? "—" : formatFt(footage)}
               {previous && (
                 <span className="block text-xs text-slate-500">
-                  from {formatFt(previous.depthFt)} on {previous.date}
+                  from {formatFt(previous.depth0600Ft)} on {previous.reportDate}
                 </span>
               )}
             </p>
@@ -243,8 +330,20 @@ export function ReportForm(props: {
   );
 }
 
-function isRedirect(e: unknown): boolean {
-  return typeof e === "object" && e !== null && "digest" in e && String(e.digest).startsWith("NEXT_REDIRECT");
+function headOf(r: ReportInput) {
+  return {
+    reportDate: r.reportDate,
+    depth: show(r.depth0600Ft),
+    sectionId: r.sectionId ?? "",
+    mudWeight: show(r.mudWeightPpg),
+    losses: show(r.lossesBbl),
+    bitBha: r.bitBha,
+    remarks: r.remarks,
+  };
+}
+
+function rowsOf(r: ReportInput): Row[] {
+  return r.lines.length ? r.lines.map((l) => row(l)) : [row()];
 }
 
 function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {
