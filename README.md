@@ -10,8 +10,8 @@ a projected finish date, all computed from those reports with no manual charting
 **Live demo:** `/demo` shows a fictional 9,500 ft land well, 14 days in, 1.6 days behind plan.
 No login needed.
 
-> Status: early build. The demo dashboard, the drilling calculations and the database schema
-> are done; login, the DDR form and offline sync are next. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: early build. The demo dashboard, drilling calculations, database schema and sign-in
+> are done; well setup, the DDR form and offline sync are next. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What it does (v1)
 
@@ -43,14 +43,8 @@ pnpm test           # the drilling calculations
 pnpm check          # typecheck, lint, test, build: what CI runs
 ```
 
-With a database (Docker for the local Supabase stack):
-
-```bash
-pnpm db:start       # local Supabase; prints the URL and keys
-cp .env.example .env.local   # paste them in
-pnpm db:reset       # applies supabase/migrations
-pnpm db:seed        # loads the demo company and well
-```
+Sign-in and real wells need a free Supabase project: follow [docs/SETUP.md](docs/SETUP.md)
+(about 10 minutes). Then `pnpm db:seed you@example.com` loads the demo well into it.
 
 ## Layout
 
@@ -69,3 +63,4 @@ docs/                  Analysis, architecture, decisions, roadmap
 - [Architecture](docs/ARCHITECTURE.md): containers, data model, algorithms, offline sync, cost, security, scaling
 - [Decisions](docs/DECISIONS.md): the ADRs
 - [Roadmap](docs/ROADMAP.md): plan to v1 and beyond
+- [Setup](docs/SETUP.md): creating the Supabase project

@@ -19,6 +19,12 @@ export default function Home() {
         >
           See the demo well
         </Link>
+        <Link
+          href="/login"
+          className="rounded-md border border-slate-300 bg-white px-4 py-2 font-medium hover:bg-slate-50"
+        >
+          Sign in
+        </Link>
       </div>
     </main>
   );

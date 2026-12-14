@@ -19,7 +19,7 @@ re-plan from Monday 14 December 2026, in working days. Each day ends with someth
 
 | Day | Deliverable |
 | --- | --- |
-| 1 · Tue 15 Dec | Supabase project (free), apply migration, login (password + magic link), `bootstrap_company`, proxy session refresh |
+| 1 · Tue 15 Dec | ✅ Login (password, sign-up, email link), company onboarding (`bootstrap_company`), proxy session refresh and route guard, signed-in wells shell. Supabase project: follow docs/SETUP.md |
 | 2 · Wed 16 Dec | Wells list with summaries; well setup with sections and plan paste (parser already done) |
 | 3 · Thu 17 Dec | DDR form: header, activity lines, live 24-hour check, NPT fields inline, prefill from yesterday |
 | 4 · Fri 18 Dec | Offline queue (IndexedDB) + `POST /api/v1/sync/reports`; "Saved offline / Synced" status; conflict flag |

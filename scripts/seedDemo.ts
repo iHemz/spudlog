@@ -6,8 +6,8 @@
  *   pnpm db:seed                       # demo company and well
  *   pnpm db:seed you@example.com       # also make that existing user its admin
  *
- * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (see .env.example).
- * The service role bypasses RLS, so this runs only from a developer machine.
+ * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY (see .env.example).
+ * The secret key bypasses RLS, so this runs only from a developer machine.
  */
 import { createClient } from "@supabase/supabase-js";
 import { demoWell } from "../src/lib/drilling/demoWell";
@@ -15,9 +15,9 @@ import { demoWell } from "../src/lib/drilling/demoWell";
 process.loadEnvFile?.(".env.local");
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const serviceKey = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !serviceKey) {
-  console.error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local");
+  console.error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in .env.local");
   process.exit(1);
 }
 
