@@ -61,10 +61,42 @@ signed up with. Note that this moves your user into the "Demo Drilling Co." comp
 
 ## Limits to know about
 
-- **Emails.** Supabase's built-in email sender only delivers to members of your Supabase
-  organisation (you), and only a few an hour. That's fine for testing alone. Before Victor
-  or anyone else signs up, either connect a free SMTP sender (Resend: 3,000 emails a month
-  free) under **Authentication → Emails → SMTP settings**, or turn off **Confirm email** under
-  **Authentication → Sign In / Providers → Email** for the pilot.
+- **Emails.** Supabase's built-in sender only delivers to your own Supabase organisation, a
+  few an hour. Connect Resend (below) before anyone else signs up.
 - **Pausing.** A free project pauses after 7 days without activity. Restore it from the
   dashboard; nothing is lost. A weekly keep-alive job is on the roadmap.
+
+## Sending email through Resend (free)
+
+Resend's free plan sends 3,000 emails a month (100 a day) from one domain. The domain's DNS
+is on Vercel, so records are added under **Vercel → Domains → williamsab.dev**.
+
+1. **Resend → Domains → Add domain:** `williamsab.dev`. Resend lists the records to add:
+   an MX and a TXT (SPF) on `send`, and a TXT (DKIM) on `resend._domainkey`. Add each one in
+   Vercel exactly as shown, then press **Verify** in Resend. These sit on the `send`
+   subdomain, so they don't clash with receiving mail on the root domain.
+2. Add a DMARC record in Vercel: TXT, name `_dmarc`, value `v=DMARC1; p=none;`. Gmail and
+   Outlook trust mail more when one exists.
+3. **Resend → API Keys → Create:** permission "Sending access", domain `williamsab.dev`.
+   Copy the key once; it goes straight into Supabase and nowhere else.
+4. **Supabase → Authentication → Emails → SMTP settings → Enable custom SMTP:**
+
+   | Field | Value |
+   | --- | --- |
+   | Sender email | `no-reply@williamsab.dev` |
+   | Sender name | `Spudlog` |
+   | Host | `smtp.resend.com` |
+   | Port | `465` |
+   | Username | `resend` |
+   | Password | the Resend API key |
+
+5. **Supabase → Authentication → Rate Limits:** emails per hour defaults to 30 with custom
+   SMTP. Keep it at or under Resend's 100 a day.
+
+### Receiving mail at the domain
+
+Resend only sends. For an address such as `spudlog@williamsab.dev` to reach a personal inbox,
+the root domain needs MX records from a forwarding service. ImprovMX's free plan forwards
+for one domain: add the domain there, then in Vercel add MX `mx1.improvmx.com` (priority 10)
+and `mx2.improvmx.com` (priority 20), and the SPF TXT on the root:
+`v=spf1 include:spf.improvmx.com ~all`.
