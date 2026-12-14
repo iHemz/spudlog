@@ -22,7 +22,14 @@ Read docs/ARCHITECTURE.md and docs/DECISIONS.md before changing structure.
 ## Commands
 
 `pnpm dev` · `pnpm test` · `pnpm check` (typecheck, lint, test, build; run before a PR) ·
-`pnpm db:start` / `db:reset` / `db:seed`
+`pnpm db:seed`. Supabase setup: docs/SETUP.md.
+
+## Auth
+
+- `src/proxy.ts` refreshes the session and redirects optimistically; it is not the security
+  check. Pages call `requireMember()` / `requireUser()` (src/lib/auth/session.ts), and RLS
+  decides what data anyone sees.
+- With Cache Components on, anything reading the session renders inside `<Suspense>`.
 
 ## Git
 

@@ -3,5 +3,5 @@ import { env } from "@/lib/env";
 
 /** Supabase client for Client Components. RLS scopes every query to the user's company. */
 export function createSupabaseBrowserClient() {
-  return createBrowserClient(env.supabaseUrl(), env.supabaseAnonKey());
+  return createBrowserClient(env.supabaseUrl(), env.supabasePublishableKey());
 }

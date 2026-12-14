@@ -11,8 +11,6 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
-    "db:start": "npx supabase start",
-    "db:reset": "npx supabase db reset",
     "db:seed": "tsx scripts/seedDemo.ts"
   },
   "dependencies": {
@@ -23,6 +21,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^4.6.7"
   },

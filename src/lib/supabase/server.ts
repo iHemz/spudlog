@@ -5,7 +5,7 @@ import { env } from "@/lib/env";
 /** Supabase client for Server Components, Route Handlers and Server Actions. */
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
-  return createServerClient(env.supabaseUrl(), env.supabaseAnonKey(), {
+  return createServerClient(env.supabaseUrl(), env.supabasePublishableKey(), {
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (toSet) => {
