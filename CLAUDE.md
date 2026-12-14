@@ -17,6 +17,12 @@ Read docs/ARCHITECTURE.md and docs/DECISIONS.md before changing structure.
 - Units: depth in feet, time in hours, report day 06:00 to 06:00. Demo vendor names are invented.
 - Free tiers only unless the owner agrees otherwise; note any new limit in ARCHITECTURE.md §7.
 
+## End-to-end tests
+
+`e2e/` runs against a production build. Signed-in components are tested on `/dev/*` playground
+pages over the demo well, which exist only when `SPUDLOG_PLAYGROUND=1` (set by the Playwright
+web server), so they 404 on the live site. Stub `/api/v1/sync/reports` with `page.route`.
+
 ## Naming
 
 `.tsx` component files PascalCase; `.ts` files camelCase; folders lowercase.
@@ -24,7 +30,7 @@ Read docs/ARCHITECTURE.md and docs/DECISIONS.md before changing structure.
 ## Commands
 
 `pnpm dev` · `pnpm test` · `pnpm check` (typecheck, lint, test, build; run before a PR) ·
-`pnpm db:seed`. Supabase setup: docs/SETUP.md.
+`pnpm e2e` (Playwright, after `pnpm build`) · `pnpm db:seed`. Supabase setup: docs/SETUP.md.
 
 ## Auth
 

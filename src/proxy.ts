@@ -54,5 +54,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Skip static files, images, the public demo and its API: they never need a session.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|offline|demo|api/v1/demo|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|offline|demo|dev/|api/v1/demo|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

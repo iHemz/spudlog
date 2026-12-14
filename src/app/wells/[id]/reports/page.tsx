@@ -41,6 +41,11 @@ async function Reports({ params }: Pick<PageProps<"/wells/[id]/reports">, "param
             Download Excel
           </a>
           {canWrite && (
+            <Link href={`/wells/${id}/import`} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+              Import CSV
+            </Link>
+          )}
+          {canWrite && (
             <Link href={`/wells/${id}/report`} className="rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
               + New daily report
             </Link>
@@ -50,7 +55,10 @@ async function Reports({ params }: Pick<PageProps<"/wells/[id]/reports">, "param
 
       {days.length === 0 ? (
         <p className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-          No daily reports yet.
+          No daily reports yet.{" "}
+          {canWrite && (
+            <Link href={`/wells/${id}/import`} className="text-orange-700 underline">Import earlier days from a CSV file</Link>
+          )}
         </p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
