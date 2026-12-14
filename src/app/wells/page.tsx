@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { WarmPages } from "@/components/app/WarmPages";
 import { requireMember } from "@/lib/auth/session";
 import { lookahead } from "@/lib/drilling/calc";
 import { formatDate, formatFt, formatNumber } from "@/lib/format";
@@ -21,8 +22,14 @@ async function WellsList() {
   const wells = await listWells();
   const canWrite = member.role !== "viewer";
 
+  // With signal, save each well and its report form on the device for the rig.
+  const offlineUrls = wells.flatMap(({ well }) =>
+    canWrite ? [`/wells/${well.id}`, `/wells/${well.id}/report`] : [`/wells/${well.id}`],
+  );
+
   return (
     <>
+      <WarmPages urls={offlineUrls} />
       <div className="mb-4 flex items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Wells</h1>
         {canWrite && (

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { signOut } from "@/app/auth/actions";
 import { requireMember } from "@/lib/auth/session";
 import { OutboxStatus } from "./OutboxStatus";
+import { SignOutButton } from "./SignOutButton";
 
 /** Top bar of the signed-in app. The member details stream in; the bar itself is static. */
 export function AppHeader() {
@@ -31,11 +31,7 @@ async function MemberMenu() {
           {member.fullName || member.email} · {member.role}
         </span>
       </span>
-      <form action={signOut}>
-        <button type="submit" className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">
-          Sign out
-        </button>
-      </form>
+      <SignOutButton />
     </div>
   );
 }
