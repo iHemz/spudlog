@@ -43,6 +43,9 @@ days in. Click any report date in the table to see the printed DDR.
 - Depth is in **feet**, the report day runs **06:00 to 06:00**, and activity codes and NPT causes
   are a fixed list (drilling, tripping, casing, cementing, circulating, NPT, other). Your team's
   own codes come after the pilot.
+- The site counts anonymous page views (Vercel Web Analytics: no cookies, nothing that
+  identifies a person). I also look at how many days have a report, to see how the pilot is
+  going; the reports themselves stay private to your company.
 - It runs on free hosting: the data lives in a Supabase database in London, and the app on
   Vercel. Use the real numbers but feel free to rename the well, the field and the vendors.
 

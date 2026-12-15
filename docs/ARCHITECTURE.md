@@ -131,6 +131,7 @@ last-writer-wins is enough. No CRDTs, no sync service.
 | CI | GitHub Actions, $0 | 2,000 min/mo on private repos (unlimited on public) | Public repo for the portfolio; CI run is ~2 min |
 | Excel | SheetJS CE (Apache-2.0), installed from the SheetJS CDN | npm's `xlsx` is stale; the CDN build is current | Pinned tarball URL in package.json |
 | Charts | Recharts (MIT) | — | Every chart also renders as a table |
+| Page views | Vercel Web Analytics on Hobby | Monthly event allowance; custom events are a paid feature | Page views only; whether DDRs are filed comes from the database (`pnpm db:stats`) |
 | PDF | Browser print of a print-styled page | — | No server PDF renderer to host |
 
 **Total: $0/month.** First paying client: about $45/month (Vercel Pro + Supabase Pro), which
