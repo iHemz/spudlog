@@ -20,7 +20,7 @@ export function MemberControls({ id, name, role }: { id: string; name: string; r
         }}
         className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
       >
-        {(["engineer", "cost", "viewer", "admin"] as const).map((r) => (
+        {(["engineer", "cost", "materials", "viewer", "admin"] as const).map((r) => (
           <option key={r} value={r}>
             {ROLE_LABELS[r].name}
           </option>

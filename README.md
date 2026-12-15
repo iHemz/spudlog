@@ -75,6 +75,7 @@ Sign-in and real wells need a free Supabase project: follow [docs/SETUP.md](docs
 ```
 src/lib/drilling/      Domain: types, calculations, DDR checks, imports, demo well (pure TS, tested)
 src/lib/costs/         Costs: AFE, contracts, fill from DDRs, ticket check, cash plan (pure TS, tested)
+src/lib/tubulars/      Tubulars: pipe catalogue and data checks; stock and tallies to come (pure TS, tested)
 src/lib/offline/       Device outbox and sync
 src/components/        React components by feature
 src/app/               Routes: pages, /demo, /api/v1, /dev (test playground, off in production)

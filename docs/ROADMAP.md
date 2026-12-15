@@ -72,3 +72,22 @@ Scope: the "AFE Cost Tracker: Scope" doc. Decisions: ADR-009.
 Questions for Victor on costs: which buckets his AFE uses and whether they split by section;
 NGN, USD or both and how the rate is set; how standby and NPT days are charged, and whether a vendor's own breakdown is zero rate (and after how many hours); when a cost
 counts as committed; payment terms (30 days assumed) and whether a payment date should be recorded; a blank or anonymised AFE and cost tracker to model imports on.
+
+## OCTG and tally manager (v2, second module)
+
+Scope: the "OCTG and Tally Manager: Scope" doc. Decisions: ADR-010. Live with demo data by
+Wednesday 6 January 2027.
+
+| Day | Work |
+| --- | --- |
+| 1 · Wed 23 Dec | ✅ Six tables and RLS, Materials role, item catalogue with standard names, data checks and the cleanup list. Migration `20261221000000_tubulars.sql` |
+| 2 · Thu 24 Dec | Locations, movements and the stock view, CSV import of a stock sheet |
+| 3 · Mon 28 Dec | Tally builder: add, reorder and measure joints, cumulative depth, shoe and collar placement, offline queue |
+| 4 · Tue 29 Dec | Space-out check and pup suggestion, with tests for the depth maths |
+| 5 · Mon 4 Jan | Well needs vs stock, shortage list, Excel and printable exports, demo data |
+| 6 · Wed 6 Jan | Browser tests of the tally builder, phone check, deploy, note to Victor drafted |
+
+Questions for Victor on tubulars: how his team names OCTG items today and what made the old
+tracker messy; whether the tally is in feet, with or without thread loss, and who measures it;
+which accessories go in a typical string; which space-out targets matter (shoe, hanger or both);
+a blank or anonymised tally sheet and stock sheet to model the import on.

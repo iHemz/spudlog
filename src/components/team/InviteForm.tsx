@@ -22,7 +22,7 @@ export function InviteForm() {
         <label className="block text-sm">
           <span className="font-medium text-slate-700">Role</span>
           <select name="role" defaultValue="engineer" className={input}>
-            {(["engineer", "cost", "viewer", "admin"] as const).map((r) => (
+            {(["engineer", "cost", "materials", "viewer", "admin"] as const).map((r) => (
               <option key={r} value={r}>
                 {ROLE_LABELS[r].name}
               </option>

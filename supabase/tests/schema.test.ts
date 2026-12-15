@@ -449,3 +449,103 @@ describe("cost tracker", () => {
     expect(rows).toEqual([{ contract_id: null, vendor_id: vendor }]);
   });
 });
+
+describe("tubulars", () => {
+  const MATT = "f0000000-0000-4000-8000-00000000000f"; // materials role, company A
+  let item: string;
+  let yard: string;
+  let wellLoc: string;
+
+  const addItem = (user: string, name: string, company = companyA) =>
+    as<{ id: string }>(
+      user,
+      `insert into public.items (company_id, type, od_in, weight_lbft, grade, connection, range, standard_name)
+       values ($1, 'casing', 9.625, 47, 'L80', 'BTC', 'R3', $2) returning id`,
+      [company, name],
+    );
+
+  beforeAll(async () => {
+    await db.exec(`insert into auth.users values ('${MATT}', 'm@x')`);
+    await db.exec(`insert into public.profiles (id, company_id, role) values ('${MATT}', '${companyA}', 'materials')`);
+  });
+
+  it("lets materials users keep the catalogue, not viewers, cost users or other companies", async () => {
+    [{ id: item }] = await addItem(MATT, '9-5/8" 47 lb/ft L80 BTC casing, R3');
+    await expect(addItem(VERA, "V")).rejects.toThrow(/row-level security/);
+    await expect(addItem("e0000000-0000-4000-8000-00000000000e", "C")).rejects.toThrow(/row-level security/);
+    await expect(addItem(BOB, "B")).rejects.toThrow(/row-level security/);
+    expect(await as(BOB, "select id from public.items")).toEqual([]);
+    expect((await as(VERA, "select id from public.items")).length).toBe(1);
+  });
+
+  it("lets the materials role read drilling data and costs but not change them", async () => {
+    expect((await as(MATT, "select name from public.wells")).map((w) => w.name)).toContain("A-1");
+    expect((await as(MATT, "select name from public.vendors")).length).toBeGreaterThan(0);
+    await expect(
+      as(MATT, "insert into public.wells (company_id, name) values ($1, 'M-1')", [companyA]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      as(MATT, "insert into public.vendors (company_id, name) values ($1, 'M')", [companyA]),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it("refuses a second item with the same name, whatever the case or spacing", async () => {
+    await expect(addItem(MATT, ' 9-5/8" 47 LB/FT l80 btc CASING, r3 ')).rejects.toThrow(/duplicate key/);
+  });
+
+  it("ties a well location to its well, once", async () => {
+    [{ id: yard }] = await as<{ id: string }>(MATT, "insert into public.locations (company_id, name, kind) values ($1, 'Onne yard', 'yard') returning id", [companyA]);
+    [{ id: wellLoc }] = await as<{ id: string }>(
+      MATT,
+      "insert into public.locations (company_id, name, kind, well_id) values ($1, 'A-1', 'well', $2) returning id",
+      [companyA, wellA],
+    );
+    await expect(as(MATT, "insert into public.locations (company_id, name, kind) values ($1, 'No well', 'well')", [companyA])).rejects.toThrow(/check constraint/);
+    await expect(
+      as(MATT, "insert into public.locations (company_id, name, kind, well_id) values ($1, 'A-1 again', 'well', $2)", [companyA, wellA]),
+    ).rejects.toThrow(/duplicate key/);
+  });
+
+  it("checks each kind of movement has the right ends", async () => {
+    const move = (kind: string, from: string | null, to: string | null, note = "") =>
+      as(
+        MATT,
+        `insert into public.movements (company_id, item_id, from_location_id, to_location_id, kind, joints, length_ft, moved_on, note)
+         values ($1, $2, $3, $4, $5, 10, 412.5, '2026-12-20', $6)`,
+        [companyA, item, from, to, kind, note],
+      );
+    await move("receipt", null, yard);
+    await move("transfer", yard, wellLoc);
+    await expect(move("receipt", yard, null)).rejects.toThrow(/check constraint/);
+    await expect(move("transfer", yard, yard)).rejects.toThrow(/check constraint/);
+    await expect(move("correction", null, yard)).rejects.toThrow(/check constraint/); // needs a reason
+    await move("correction", null, yard, "Recount after inspection");
+    await expect(move("run", wellLoc, null)).rejects.toThrow(/check constraint/); // needs its tally
+  });
+
+  it("keeps an item that stock or a tally still uses", async () => {
+    await expect(as(MATT, "delete from public.items where id = $1", [item])).rejects.toThrow(/foreign key/);
+  });
+
+  it("deletes a tally's lines with it, and orders lines uniquely", async () => {
+    const [{ id: tally }] = await as<{ id: string }>(
+      MATT,
+      "insert into public.tallies (company_id, well_id, string_name, target_shoe_ft) values ($1, $2, '9-5/8\" casing', 6500) returning id",
+      [companyA, wellA],
+    );
+    const line = (position: number) =>
+      as(MATT, "insert into public.tally_lines (company_id, tally_id, position, item_id, measured_length_ft) values ($1, $2, $3, $4, 41.2)", [companyA, tally, position, item]);
+    await line(1);
+    await expect(line(1)).rejects.toThrow(/duplicate key/);
+    await expect(as(MATT, "update public.tallies set status = 'run' where id = $1", [tally])).rejects.toThrow(/check constraint/); // needs run_on
+    await as(MATT, "delete from public.tallies where id = $1", [tally]);
+    expect(await as(MATT, "select id from public.tally_lines")).toEqual([]);
+  });
+
+  it("lets an admin give someone the materials role, and invite one", async () => {
+    await as(ALICE, "select public.set_member_role($1, 'viewer')", [MATT]);
+    await as(ALICE, "select public.set_member_role($1, 'materials')", [MATT]);
+    expect(await as(ALICE, "select role from public.profiles where id = $1", [MATT])).toEqual([{ role: "materials" }]);
+    await as(ALICE, "insert into public.invitations (company_id, email, role) values ($1, 'store@x', 'materials')", [companyA]);
+  });
+});
