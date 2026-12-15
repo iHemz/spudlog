@@ -1,9 +1,10 @@
 /**
- * The device's outbox of daily reports (ADR-005), as plain data. Storage
+ * The device's outbox of daily reports and running tallies (ADR-005), as plain data. Storage
  * (IndexedDB) and the network live in outboxStore.ts; the rules for what a
  * sync result does to each entry live here, where they can be tested.
  */
 import type { ReportInput } from "@/lib/drilling/dailyReport";
+import type { TallyInput } from "@/lib/tubulars/tally";
 
 export type OutboxState =
   /** Waiting for a connection, or for the next sync attempt. */
@@ -13,18 +14,33 @@ export type OutboxState =
   /** Someone saved a newer edit; this one was not applied. */
   | "conflict";
 
-export interface OutboxEntry {
-  /** The report id, generated on the device; also the storage key. */
+interface EntryBase {
+  /** The report or tally id, generated on the device; also the storage key. */
   id: string;
   /** Who saved it, so another user on the same device never sends it. */
   userId: string;
   wellId: string;
   wellName: string;
   clientUpdatedAt: string;
-  report: ReportInput;
   state: OutboxState;
   errors: string[];
 }
+
+/** A daily report. Entries saved before tallies existed have no kind. */
+export interface ReportEntry extends EntryBase {
+  kind?: "report";
+  report: ReportInput;
+}
+
+export interface TallyEntry extends EntryBase {
+  kind: "tally";
+  tally: TallyInput;
+}
+
+export type OutboxEntry = ReportEntry | TallyEntry;
+
+export const isTally = (e: OutboxEntry): e is TallyEntry => e.kind === "tally";
+export const isReport = (e: OutboxEntry): e is ReportEntry => e.kind !== "tally";
 
 export type SyncStatus = "created" | "updated" | "stale" | "conflict" | "rejected";
 
@@ -61,7 +77,7 @@ export function planSync(sent: OutboxEntry[], results: SyncResult[]): SyncPlan {
         plan.flag.push({
           ...entry,
           state: "conflict",
-          errors: ["Someone saved a newer version of this report, so this edit was not applied."],
+          errors: [`Someone saved a newer version of this ${isTally(entry) ? "tally" : "report"}, so this edit was not applied.`],
         });
         break;
       case "rejected":

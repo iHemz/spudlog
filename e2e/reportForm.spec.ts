@@ -85,6 +85,7 @@ test("keeps the report on the device offline and sends it when the connection re
   await page.unroute(SYNC);
   await page.route(SYNC, (route) => acceptAll(route, seen));
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  // While sending, the badge reads "Syncing…": wait for the request itself.
+  await expect.poll(() => seen.length).toBe(1);
   await expect(page.getByText("1 waiting to sync")).toBeHidden();
-  expect(seen).toHaveLength(1);
 });

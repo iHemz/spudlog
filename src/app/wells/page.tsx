@@ -1,4 +1,4 @@
-import { canWriteDrilling } from "@/lib/auth/roles";
+import { canWriteDrilling, canWriteTubulars } from "@/lib/auth/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -25,9 +25,13 @@ async function WellsList() {
   const canWrite = canWriteDrilling(member.role);
 
   // With signal, save each well and its report form on the device for the rig.
-  const offlineUrls = wells.flatMap(({ well }) =>
-    canWrite ? [`/wells/${well.id}`, `/wells/${well.id}/report`] : [`/wells/${well.id}`],
-  );
+  // Materials users get the tally builder too.
+  const tallies = canWriteTubulars(member.role);
+  const offlineUrls = wells.flatMap(({ well }) => [
+    `/wells/${well.id}`,
+    ...(canWrite ? [`/wells/${well.id}/report`] : []),
+    ...(tallies ? [`/wells/${well.id}/tally`] : []),
+  ]);
 
   return (
     <>

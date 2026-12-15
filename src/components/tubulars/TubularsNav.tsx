@@ -4,6 +4,7 @@ import Link from "next/link";
 const TABS = [
   { href: "", label: "Stock" },
   { href: "/movements", label: "Movements" },
+  { href: "/tallies", label: "Tallies" },
   { href: "/import", label: "Import stock" },
   { href: "/catalogue", label: "Catalogue" },
 ] as const;

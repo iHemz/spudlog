@@ -69,7 +69,9 @@ As built: `src/lib/offline` keeps an outbox in IndexedDB, keyed by report id, an
 while anything waits. Each report comes back `created`, `updated`, `stale` (a replay),
 `conflict` (a newer edit won; the device copy is kept and flagged) or `rejected` (kept and
 flagged with the reasons). The report checks also run on the device, so most mistakes are
-caught before anything is queued.
+caught before anything is queued. Running tallies use the same outbox and rules through
+`POST /api/v1/sync/tallies` (entries carry `kind: "tally"`; older entries with no kind are
+reports).
 
 Opening the app with no signal: `public/sw.js`, a hand-written service worker (no library, no
 build step). Pages are network-first with the last copy as fallback, hashed static files are
@@ -174,3 +176,13 @@ belong to wells and hole sections, and the same people log in.
 - **Low stock** is casing or tubing with fewer joints in the yards than a threshold set on the
   screen (10 by default); below zero anywhere means a missing or doubled movement. Shortages
   against each well's needs come with string needs (day 5).
+- **Tally orientation.** Lines are in running order: the first goes in the hole first and sits
+  at the shoe. Depths are worked out from the target shoe depth upwards, so the tally reads
+  the way the rig runs it; "left to run" is the gap between the top of the string and the
+  hanger depth (0 when landed at the rotary).
+- **Tallies save themselves.** Every valid change is kept on the device within a second and
+  sent with the outbox; a tally with errors isn't kept until they're fixed, so the server is
+  never sent a version it would refuse.
+- **Running a tally** is online only and atomic (`run_tally`): one `run` movement per item
+  takes its pieces off the well's stock, and the tally locks. Reopening deletes those
+  movements. Every joint and pup needs an item first, so stock is never silently wrong.

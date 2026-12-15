@@ -5,6 +5,7 @@ import type {
   Movement,
   MovementKind,
 } from "@/lib/tubulars/stock";
+import type { LineKind, Tally, TallyStatus } from "@/lib/tubulars/tally";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type Row = Record<string, unknown>;
@@ -94,4 +95,51 @@ export async function listWellNames(): Promise<{ id: string; name: string }[]> {
     id: String(r.id),
     name: String(r.name),
   }));
+}
+
+export const toTally = (r: Row): Tally => ({
+  id: String(r.id),
+  wellId: String(r.well_id),
+  sectionId: r.section_id ? String(r.section_id) : null,
+  stringName: String(r.string_name),
+  targetShoeFt: numOrNull(r.target_shoe_ft),
+  targetHangerFt: numOrNull(r.target_hanger_ft),
+  rkbElevationFt: numOrNull(r.rkb_elevation_ft),
+  status: r.status as TallyStatus,
+  runOn: r.run_on ? String(r.run_on) : null,
+  clientUpdatedAt: String(r.client_updated_at),
+  lines: ((r.tally_lines as Row[] | undefined) ?? [])
+    .sort((a, b) => Number(a.position) - Number(b.position))
+    .map((l) => ({
+      id: String(l.id),
+      itemId: l.item_id ? String(l.item_id) : null,
+      jointNo: String(l.joint_no ?? ""),
+      lengthFt: Number(l.measured_length_ft),
+      kind: l.kind as LineKind,
+      note: String(l.note ?? ""),
+    })),
+});
+
+const TALLY_COLUMNS =
+  "id, well_id, section_id, string_name, target_shoe_ft, target_hanger_ft, rkb_elevation_ft, status, run_on, client_updated_at, created_at, tally_lines (id, position, item_id, joint_no, measured_length_ft, kind, note)";
+
+/** Tallies with their lines, newest first: one well's, or every well's. */
+export async function listTallies(wellId?: string): Promise<Tally[]> {
+  const supabase = await createSupabaseServerClient();
+  let query = supabase.from("tallies").select(TALLY_COLUMNS);
+  if (wellId) query = query.eq("well_id", wellId);
+  const { data, error } = await query.order("created_at", { ascending: false });
+  if (error) throw new Error(`Could not load the tallies: ${error.message}`);
+  return (data as Row[]).map(toTally);
+}
+
+/** Movements at one well's location, for its stock; empty when the well has none yet. */
+export async function wellLocationId(wellId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("locations")
+    .select("id")
+    .eq("well_id", wellId)
+    .maybeSingle();
+  return data ? String(data.id) : null;
 }

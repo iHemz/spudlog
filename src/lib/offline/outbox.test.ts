@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { planSync, sendable, type OutboxEntry } from "./outbox";
+import { planSync, sendable, type OutboxEntry, type ReportEntry } from "./outbox";
 
-const entry = (id: string, over: Partial<OutboxEntry> = {}): OutboxEntry => ({
+const entry = (id: string, over: Partial<ReportEntry> = {}): ReportEntry => ({
   id,
   userId: "u1",
   wellId: "w1",
   wellName: "K-12",
   clientUpdatedAt: "2027-01-12T06:05:00Z",
-  report: {} as OutboxEntry["report"],
+  report: {} as ReportEntry["report"],
   state: "pending",
   errors: [],
   ...over,
@@ -50,5 +50,17 @@ describe("sendable", () => {
       entry("flagged", { state: "rejected" }),
     ];
     expect(sendable(entries, "u1").map((e) => e.id)).toEqual(["old", "new"]);
+  });
+});
+
+describe("tallies in the outbox", () => {
+  it("names a tally in its conflict message, and treats entries with no kind as reports", async () => {
+    const { isReport, isTally } = await import("./outbox");
+    const { report, ...base } = entry("t");
+    void report;
+    const tally: OutboxEntry = { ...base, kind: "tally", tally: {} as never };
+    const plan = planSync([tally], [{ id: "t", status: "conflict" }]);
+    expect(plan.flag[0].errors).toEqual(["Someone saved a newer version of this tally, so this edit was not applied."]);
+    expect([isTally(tally), isReport(entry("r"))]).toEqual([true, true]);
   });
 });

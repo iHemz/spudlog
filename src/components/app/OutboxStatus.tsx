@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import type { OutboxEntry } from "@/lib/offline/outbox";
+import { isTally, type OutboxEntry } from "@/lib/offline/outbox";
 import { OUTBOX_EVENT, listOutbox, removeFromOutbox, syncOutbox } from "@/lib/offline/outboxStore";
 
 const RETRY_MS = 60_000;
@@ -96,16 +96,16 @@ export function OutboxStatus({ userId }: { userId: string }) {
       </button>
       {open && (
         <div className="absolute right-0 z-10 mt-2 w-80 max-w-[90vw] rounded-lg border border-slate-200 bg-white p-3 text-sm shadow-lg">
-          <p className="mb-2 font-medium">Reports on this device</p>
+          <p className="mb-2 font-medium">Saved on this device</p>
           <ul className="space-y-2">
             {entries.map((e) => (
               <li key={e.id} className="rounded-md border border-slate-100 p-2">
                 <Link
-                  href={`/wells/${e.wellId}/report?date=${e.report.reportDate}`}
+                  href={isTally(e) ? `/wells/${e.wellId}/tally?id=${e.id}` : `/wells/${e.wellId}/report?date=${e.report.reportDate}`}
                   onClick={() => setOpen(false)}
                   className="font-medium underline"
                 >
-                  {e.wellName} · {e.report.reportDate}
+                  {e.wellName} · {isTally(e) ? `Tally: ${e.tally.stringName || "unnamed string"}` : e.report.reportDate}
                 </Link>
                 <p className="text-xs text-slate-500">
                   {e.state === "pending" ? "Waiting to sync" : e.state === "conflict" ? "Conflict" : "Refused by the server"}

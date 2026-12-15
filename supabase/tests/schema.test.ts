@@ -542,6 +542,47 @@ describe("tubulars", () => {
     expect(await as(MATT, "select id from public.tally_lines")).toEqual([]);
   });
 
+  it("saves a tally from the device: replays are stale, older edits lose, lines keep their order", async () => {
+    const id = "c0000000-0000-4000-8000-000000000001";
+    const save = (user: string, at: string, lengths: number[], name = "9-5/8 casing") =>
+      as<{ r: string }>(user, "select public.save_tally($1::jsonb, $2::jsonb) as r", [
+        JSON.stringify({ id, well_id: wellA, string_name: name, target_shoe_ft: 6000, client_updated_at: at }),
+        JSON.stringify(lengths.map((len, i) => ({ id: `c1000000-0000-4000-8000-00000000000${i}`, item_id: item, joint_no: String(i + 1), measured_length_ft: len, kind: "joint" }))),
+      ]).then((rows) => rows[0].r);
+    expect(await save(MATT, "2026-12-21T08:00:00Z", [41.2, 40.8])).toBe("created");
+    expect(await save(MATT, "2026-12-21T08:00:00Z", [41.2, 40.8])).toBe("stale");
+    expect(await save(MATT, "2026-12-21T09:00:00Z", [40.8, 41.2, 42])).toBe("updated");
+    expect(await save(MATT, "2026-12-21T08:30:00Z", [1])).toBe("stale");
+    expect(await as(MATT, "select position, measured_length_ft::float as len from public.tally_lines where tally_id = $1 order by position", [id])).toEqual([
+      { position: 1, len: 40.8 },
+      { position: 2, len: 41.2 },
+      { position: 3, len: 42 },
+    ]);
+    await expect(save(VERA, "2026-12-21T10:00:00Z", [40])).rejects.toThrow(/not allowed/);
+    await expect(save(BOB, "2026-12-21T10:00:00Z", [40])).rejects.toThrow(/not allowed|row-level security|violates/);
+  });
+
+  it("runs a tally off the well's stock, locks it, and reopens it", async () => {
+    const id = "c0000000-0000-4000-8000-000000000001";
+    const held = () =>
+      as<{ joints: number }>(
+        MATT,
+        "select coalesce(sum(case when to_location_id = $1 then joints else -joints end), 0)::int as joints from public.movements where (to_location_id = $1 or from_location_id = $1) and item_id = $2",
+        [wellLoc, item],
+      ).then((r) => r[0].joints);
+    const before = await held();
+    await as(MATT, "select public.run_tally($1, '2026-12-22')", [id]);
+    expect(await held()).toBe(before - 3);
+    expect(await as(MATT, "select status, run_on::text from public.tallies where id = $1", [id])).toEqual([{ status: "run", run_on: "2026-12-22" }]);
+    await expect(as(MATT, "select public.run_tally($1, '2026-12-22')", [id])).rejects.toThrow(/already marked as run/);
+    await expect(
+      as(MATT, "select public.save_tally($1::jsonb, '[]'::jsonb)", [JSON.stringify({ id, well_id: wellA, string_name: "x", client_updated_at: "2027-01-01T00:00:00Z" })]),
+    ).rejects.toThrow(/reopen it/);
+    await as(MATT, "select public.reopen_tally($1)", [id]);
+    expect(await held()).toBe(before);
+    expect(await as(MATT, "select status from public.tallies where id = $1", [id])).toEqual([{ status: "draft" }]);
+  });
+
   it("lets an admin give someone the materials role, and invite one", async () => {
     await as(ALICE, "select public.set_member_role($1, 'viewer')", [MATT]);
     await as(ALICE, "select public.set_member_role($1, 'materials')", [MATT]);
