@@ -105,7 +105,11 @@ test("offline, a link loads the page in full and fetches nothing in the backgrou
 
   const background: string[] = [];
   page.on("request", (r) => {
-    if (new URL(r.url()).searchParams.has("_rsc") || r.headers()["rsc"]) background.push(r.url());
+    const h = r.headers();
+    // Prefetches of links on screen are fine (they just fail offline); the
+    // click itself must not fetch the page in the background.
+    if (h["next-router-prefetch"] || h["purpose"] === "prefetch") return;
+    if (new URL(r.url()).searchParams.has("_rsc") || h["rsc"]) background.push(r.url());
   });
   await context.setOffline(true);
   await page.getByRole("link", { name: "Report form" }).click();

@@ -24,6 +24,17 @@ export const formatHours = (h: number) => `${number.format(h)} h`;
 export const formatNumber = (n: number) => number.format(n);
 export const formatPercent = (share: number) => `${number.format(share * 100)}%`;
 
+/**
+ * Where a well stands against its plan, from days behind (negative: ahead).
+ * Anything that rounds to 0.0 days is "on plan", never "-0 days ahead".
+ */
+export function planStatus(daysBehind: number): { text: string; behind: boolean } {
+  const days = Math.round(Math.abs(daysBehind) * 10) / 10;
+  if (days === 0 || !Number.isFinite(days)) return { text: "on plan", behind: false };
+  const amount = `${number.format(days)} day${days === 1 ? "" : "s"}`;
+  return daysBehind > 0 ? { text: `${amount} behind`, behind: true } : { text: `${amount} ahead`, behind: false };
+}
+
 /** "2026-12-28" → "28 Dec 2026". Dates are plain calendar dates (UTC). */
 export function formatDate(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {

@@ -14,7 +14,13 @@ export function ServiceWorker() {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
     navigator.serviceWorker
       .register("/sw.js")
-      .then(() => sessionStorage.removeItem(SW_ERROR))
+      .then(() => {
+        sessionStorage.removeItem(SW_ERROR);
+        // Ask the browser not to clear Spudlog's storage (saved pages and
+        // reports waiting to send) to free space or after days unused.
+        // Chrome grants it to sites in use; Safari mostly to home-screen apps.
+        navigator.storage?.persist?.().catch(() => false);
+      })
       .catch((error: unknown) => {
         // No service worker (private tab, blocked storage): the app still
         // works online. Kept for the "Ready offline" check to show.
