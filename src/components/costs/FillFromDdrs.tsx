@@ -27,6 +27,7 @@ export function FillFromDdrs(props: {
   events: NptEvent[];
   contracts: Contract[];
   vendors: Vendor[];
+  /** All cost lines on the well: filled ones, and vendor tickets that stop a day being filled. */
   existing: CostLine[];
   canEdit: boolean;
 }) {

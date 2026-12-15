@@ -4,8 +4,10 @@ test("Fill from DDRs charges each report day on the rig contract", async ({ page
   await page.goto("/dev/costs");
   const fill = page.getByTestId("fill");
   const summary = fill.getByRole("region", { name: "Fill summary" });
-  await expect(summary).toContainText("14 new, 0 to update, 0 already filled");
-  await expect(summary).toContainText("$243,188");
+  // 1 Dec is on the rig's own ticket, so it isn't filled: the ticket's $18,000 stands instead.
+  await expect(summary).toContainText("13 new, 0 to update, 0 already filled, 1 billed from the vendor's ticket");
+  await expect(summary).toContainText("$225,188");
+  await expect(fill.getByRole("row").filter({ hasText: /^\s*1 Dec 2026/ })).toContainText("Vendor ticket");
 
   // 4 Dec: 4 h of the rig's own BOP failure isn't charged; the other 20 h are.
   const day = fill.getByRole("row").filter({ hasText: /^\s*4 Dec 2026/ });

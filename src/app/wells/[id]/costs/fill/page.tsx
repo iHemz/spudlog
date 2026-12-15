@@ -34,7 +34,7 @@ async function Fill({ params }: Pick<PageProps<"/wells/[id]/costs/fill">, "param
         events={well.nptEvents}
         contracts={contracts}
         vendors={vendors}
-        existing={lines.filter((l) => l.source === "ddr")}
+        existing={lines}
         canEdit={canWriteCosts(member.role)}
       />
     </>

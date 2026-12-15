@@ -22,7 +22,7 @@ export function CashPlanView({ plan, afeTotal, projectedFinishDate }: { plan: Ca
         <Card
           label="Forecast to finish"
           value={formatMoney(plan.forecastTotal)}
-          note={projectedFinishDate && plan.forecastDays ? `${plan.forecastDays} days to ${formatDate(projectedFinishDate)}` : "No days left to forecast"}
+          note={projectedFinishDate && plan.forecastDays ? `${plan.forecastDays} ${plan.forecastDays === 1 ? "day" : "days"} to ${formatDate(projectedFinishDate)}` : "No days left to forecast"}
         />
         <Card label="Estimated final cost" value={formatMoney(plan.estimatedFinalCost)} note={afeTotal ? `AFE ${formatMoney(afeTotal)}` : "No AFE yet"} />
         <Card
