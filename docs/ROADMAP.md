@@ -64,11 +64,11 @@ Scope: the "AFE Cost Tracker: Scope" doc. Decisions: ADR-009.
 | --- | --- |
 | 1 · Wed 16 Dec | ✅ Cost tables and RLS, Cost role, AFE setup with paste from Excel. Migration `20261219000000_cost_tracker.sql` |
 | 2 · Thu 17 Dec | ✅ Vendors and contracts, cost lines with filters and status, vendor statement import checked against the contract |
-| 3 · Fri 18 Dec | "Fill from DDRs" (operating vs NPT/standby time), with tests for the cost calculations |
+| 3 · Fri 18 Dec | ✅ "Fill from DDRs": operating time at the day rate, NPT at standby, the vendor's own NPT at zero; safe to re-run. Migration `20261220000000_cost_quantity_precision.sql` |
 | 4 · Sat 19 Dec | Cost dashboard and overrun flags, ticket check |
 | 5 · Mon 21 Dec | Cash plan, Excel export, printable cost report, demo data |
 | 6 · Tue 22 Dec | Playwright tests of cost entry, mobile check, deploy, send to Victor |
 
 Questions for Victor on costs: which buckets his AFE uses and whether they split by section;
-NGN, USD or both and how the rate is set; how standby and NPT days are charged; when a cost
+NGN, USD or both and how the rate is set; how standby and NPT days are charged, and whether a vendor's own breakdown is zero rate (and after how many hours); when a cost
 counts as committed; a blank or anonymised AFE and cost tracker to model imports on.

@@ -117,3 +117,12 @@ rig and service costs without typing them twice.
   like with like.
 - **Saving an AFE replaces it** (`save_afe`): the setup screen edits the whole table, so one
   transaction deletes and inserts, with the settings alongside.
+- **Fill from DDRs** (`src/lib/costs/fillFromDdrs.ts`) charges each report's 24 hours on every
+  contract with a day or standby rate that covers the date: NPT hours (the report's NPT lines,
+  or its NPT events if they log more) at the standby rate, or the day rate when there is none;
+  the rest at the day rate. NPT whose event names the contract's own vendor is zero rate, as
+  for a rig's own breakdown. Filling again leaves unchanged days alone, replaces changed ones,
+  and never touches lines once invoiced or paid. These are defaults until Victor says how his
+  contracts charge standby, repair time and moves.
+- **Quantities to 8 decimals**, so hours charged as days stay exact to the cent
+  (20 h of $18,000 is $15,000.00, not $14,999.40).
