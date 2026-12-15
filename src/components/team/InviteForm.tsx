@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { inviteMember } from "@/app/team/actions";
 import { Alert } from "@/components/auth/LoginForm";
 import type { FormState } from "@/lib/auth/forms";
+import { ROLE_LABELS } from "@/lib/auth/roles";
 import { CopyLink } from "./CopyLink";
 
 const input =
@@ -21,9 +22,11 @@ export function InviteForm() {
         <label className="block text-sm">
           <span className="font-medium text-slate-700">Role</span>
           <select name="role" defaultValue="engineer" className={input}>
-            <option value="engineer">Engineer</option>
-            <option value="viewer">Viewer</option>
-            <option value="admin">Admin</option>
+            {(["engineer", "cost", "viewer", "admin"] as const).map((r) => (
+              <option key={r} value={r}>
+                {ROLE_LABELS[r].name}
+              </option>
+            ))}
           </select>
         </label>
         <button
@@ -35,7 +38,8 @@ export function InviteForm() {
         </button>
       </div>
       <p className="text-xs text-slate-500">
-        Engineers file reports and set up wells. Viewers read everything. Admins also manage the team.
+        Engineers file reports, set up wells and record costs. Cost controllers manage AFEs, contracts and costs, and
+        read the drilling data. Viewers read everything. Admins also manage the team.
       </p>
       {state.error && <Alert kind="error">{state.error}</Alert>}
       {state.message && (

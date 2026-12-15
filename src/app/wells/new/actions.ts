@@ -1,5 +1,6 @@
 "use server";
 
+import { canWriteDrilling } from "@/lib/auth/roles";
 import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -17,7 +18,7 @@ export interface NewWellInput {
  */
 export async function createWell(input: NewWellInput): Promise<{ errors: string[] }> {
   const member = await requireMember();
-  if (member.role === "viewer") return { errors: ["Viewers can't create wells. Ask an admin."] };
+  if (!canWriteDrilling(member.role)) return { errors: ["Only admins and engineers can create wells."] };
 
   const parsed = parseWellSetup(input.fields, input.sections, input.planText);
   if (!parsed.ok) return { errors: parsed.errors };

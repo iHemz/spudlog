@@ -44,3 +44,12 @@ export function formatDate(iso: string): string {
     timeZone: "UTC",
   });
 }
+
+const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
+const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+/** "₦1,250,000" or "$450,000"; whole units, as AFEs are written. */
+export function formatMoney(amount: number, currency: "NGN" | "USD" = "NGN"): string {
+  if (!Number.isFinite(amount)) return "—";
+  return (currency === "USD" ? dollars : naira).format(amount);
+}

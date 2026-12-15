@@ -1,3 +1,4 @@
+import { canWriteDrilling } from "@/lib/auth/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -22,7 +23,7 @@ export default function NewWellPage() {
 
 async function NewWellGate() {
   const member = await requireMember();
-  if (member.role === "viewer") {
+  if (!canWriteDrilling(member.role)) {
     return <p className="text-sm text-slate-600">Viewers can&apos;t create wells. Ask an admin or engineer.</p>;
   }
   return <NewWellForm />;

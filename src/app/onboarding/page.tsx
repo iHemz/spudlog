@@ -1,3 +1,4 @@
+import { isRole, ROLE_LABELS } from "@/lib/auth/roles";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -41,7 +42,7 @@ async function OnboardingGate() {
       {invites.map((i) => (
         <div key={i.token} className="rounded-lg border border-orange-200 bg-orange-50 p-4">
           <p className="mb-3 text-sm">
-            <strong>{i.company_name}</strong> invited you as {i.role === "admin" ? "an admin" : `an ${i.role}`}.
+            <strong>{i.company_name}</strong> invited you as {isRole(i.role) ? ROLE_LABELS[i.role].withArticle : i.role}.
           </p>
           <JoinForm token={i.token} companyName={i.company_name} compact />
         </div>

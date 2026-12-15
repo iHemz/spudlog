@@ -55,3 +55,20 @@ OCTG inventory and tallies; directional surveys; live rig data (WITSML).
 - Can he share a blank or anonymised DDR and NPT sheet to model the import on?
 - Would he test v1 on a real well's numbers, with names removed?
 - What does his team use today for DDRs and NPT: Excel, OpenWells, DrillOps (IDS), WellView, something else? That decides whether Spudlog replaces it or sits beside it.
+
+## AFE cost tracker (v2, first module)
+
+Scope: the "AFE Cost Tracker: Scope" doc. Decisions: ADR-009.
+
+| Day | Work |
+| --- | --- |
+| 1 · Wed 16 Dec | ✅ Cost tables and RLS, Cost role, AFE setup with paste from Excel. Migration `20261219000000_cost_tracker.sql` |
+| 2 · Thu 17 Dec | Vendors and contracts, cost lines form, CSV import of a vendor statement |
+| 3 · Fri 18 Dec | "Fill from DDRs" (operating vs NPT/standby time), with tests for the cost calculations |
+| 4 · Sat 19 Dec | Cost dashboard and overrun flags, ticket check |
+| 5 · Mon 21 Dec | Cash plan, Excel export, printable cost report, demo data |
+| 6 · Tue 22 Dec | Playwright tests of cost entry, mobile check, deploy, send to Victor |
+
+Questions for Victor on costs: which buckets his AFE uses and whether they split by section;
+NGN, USD or both and how the rate is set; how standby and NPT days are charged; when a cost
+counts as committed; a blank or anonymised AFE and cost tracker to model imports on.

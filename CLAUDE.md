@@ -5,7 +5,7 @@ Read docs/ARCHITECTURE.md and docs/DECISIONS.md before changing structure.
 
 ## Rules
 
-- `src/lib/drilling` is pure TypeScript: no React, no Supabase, no Next imports. Every formula
+- `src/lib/drilling` and `src/lib/costs` are pure TypeScript: no React, no Supabase, no Next imports. Every formula
   there has a test. Derived numbers are computed from rows, never stored (ADR-004).
 - Only `src/lib/supabase` and `scripts/` talk to Supabase. Tenancy is enforced by RLS: never use
   the service-role key in app code.

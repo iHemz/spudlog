@@ -2,7 +2,9 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export type Role = "admin" | "engineer" | "viewer";
+import type { Role } from "./roles";
+
+export type { Role };
 
 export interface Member {
   userId: string;

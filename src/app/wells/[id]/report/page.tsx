@@ -1,3 +1,4 @@
+import { canWriteDrilling } from "@/lib/auth/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -44,7 +45,7 @@ async function Report({ params, searchParams }: PageProps<"/wells/[id]/report">)
       <h1 className="mb-4 text-2xl font-semibold">
         {existing ? `Report for ${formatDate(existing.reportDate)}` : "New daily report"}
       </h1>
-      {member.role === "viewer" ? (
+      {!canWriteDrilling(member.role) ? (
         <p className="text-sm text-slate-600">Viewers can&apos;t write reports.</p>
       ) : (
         <ReportForm

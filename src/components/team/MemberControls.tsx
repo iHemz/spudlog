@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { changeRole, removeMember, revokeInvitation } from "@/app/team/actions";
+import { ROLE_LABELS } from "@/lib/auth/roles";
 
 /** Role picker and Remove for one colleague (never shown on the admin's own row). */
 export function MemberControls({ id, name, role }: { id: string; name: string; role: string }) {
@@ -19,9 +20,11 @@ export function MemberControls({ id, name, role }: { id: string; name: string; r
         }}
         className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
       >
-        <option value="engineer">Engineer</option>
-        <option value="viewer">Viewer</option>
-        <option value="admin">Admin</option>
+        {(["engineer", "cost", "viewer", "admin"] as const).map((r) => (
+          <option key={r} value={r}>
+            {ROLE_LABELS[r].name}
+          </option>
+        ))}
       </select>
       <button
         type="button"
