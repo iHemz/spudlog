@@ -109,3 +109,11 @@ Admins invite from **Team** in the app. If someone signed up without the link an
 ```bash
 pnpm db:add-member colleague@example.com you@example.com engineer   # or viewer, admin
 ```
+
+## Watching a pilot
+
+- **Page views:** Vercel → the project → **Analytics** → Enable (once). Anonymous, no cookies;
+  the `<Analytics />` component in the root layout sends only on Vercel deployments.
+- **Is the DDR filed every day:** `pnpm db:stats` (or `pnpm db:stats Matrix` for one company)
+  prints, per well, days filed vs days since the first report, any gaps, who filed, and how many
+  reports waited offline. It reads only, and names users, so keep its output to yourself.
