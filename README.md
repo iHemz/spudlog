@@ -84,5 +84,6 @@ docs/                  Analysis, architecture, decisions, roadmap
 - [Roadmap](docs/ROADMAP.md): plan to v1 and beyond
 - [Setup](docs/SETUP.md): creating the Supabase project and email sending
 - [Pilot guide](docs/PILOT.md): for a team trying Spudlog on a real well
+- [Comparison](docs/COMPARISON.md): v1 against OpenWells and similar suites, and what it means for v2
 
 The README screenshots are regenerated with `scripts/screenshots.mts`.

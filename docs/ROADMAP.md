@@ -34,12 +34,18 @@ Deployed early: https://spudlog.williamsab.dev (also spudlog.vercel.app), on Ver
 - Metres / midnight display settings
 - Audit log of edits (triggers), needed once contractors dispute NPT
 - ✅ Team invites by shareable link (email-bound, single-use, 14 days); Team page to change roles or remove members. Migration `20261218000000_invitations.sql`
-- GitHub Actions: nightly `pg_dump` backup and weekly keep-alive for the free database
+- ✅ Keep-alive for the free database: `GET /api/v1/health` called every 3 days by `.github/workflows/keep-alive.yml`
+- GitHub Actions: nightly `pg_dump` backup of the database
 - OpenAPI document for `/api/v1`
+
+## v2
+
+Shaped by [docs/COMPARISON.md](COMPARISON.md): cost and AFE tracking first, then client and
+regulator DDR formats and office approval of the day's report.
 
 ## Later products (out of scope for v1)
 
-Cost and AFE tracking; OCTG inventory and tallies; directional surveys; live rig data (WITSML).
+OCTG inventory and tallies; directional surveys; live rig data (WITSML).
 
 ## Open questions for Victor
 
