@@ -12,7 +12,8 @@
  *
  * Re-running is safe: lines already filled for a report and contract are
  * left alone when unchanged, replaced when the report or contract changed,
- * and never touched once invoiced or paid.
+ * and never touched once invoiced or paid. A day whose day or standby
+ * charge is already recorded from the vendor's ticket isn't filled.
  */
 import type { Activity, DailyReport, NptEvent } from "../drilling/types";
 import type { CostBucket, Currency } from "./afe";
@@ -41,8 +42,11 @@ export interface DayCharge {
   lines: FilledLine[];
   /** Vendor's own NPT, charged at zero. */
   zeroRateHours: number;
-  /** What happens on save. */
-  action: "new" | "unchanged" | "replace" | "locked";
+  /**
+   * What happens on save. "billed": the vendor's own ticket for the day is
+   * recorded, so nothing is filled and earlier filled lines are removed.
+   */
+  action: "new" | "unchanged" | "replace" | "locked" | "billed";
   /** Ids of earlier filled lines this replaces (or that block it, when locked). */
   existingIds: string[];
 }
@@ -132,6 +136,11 @@ export function planFill(input: {
   const inRange = (d: string) => (!input.from || d >= input.from) && (!input.to || d <= input.to);
   const reports = input.reports.filter((r) => inRange(r.reportDate)).sort((a, b) => a.reportDate.localeCompare(b.reportDate));
   const filled = input.existing.filter((l) => l.source === "ddr" && l.reportId);
+  const ticketed = new Set(
+    input.existing
+      .filter((l) => l.source !== "ddr" && l.contractId && (l.rateItem === "day" || l.rateItem === "standby"))
+      .map((l) => `${l.contractId}|${l.costDate}`),
+  );
   const notes: string[] = [];
   const days: DayCharge[] = [];
   const claimed = new Set<string>();
@@ -151,14 +160,16 @@ export function planFill(input: {
       const before = filled.filter((l) => l.reportId === r.id && l.contractId === c.id);
       before.forEach((l) => claimed.add(l.id));
       const existingIds = before.map((l) => l.id);
-      const action: DayCharge["action"] = before.length === 0
-        ? "new"
-        : before.some((l) => l.status !== "committed")
-          ? "locked"
-          : sameLines(lines, before)
-            ? "unchanged"
-            : "replace";
-      days.push({ reportId: r.id, costDate: r.reportDate, contractId: c.id, lines, zeroRateHours, action, existingIds });
+      const action: DayCharge["action"] = before.some((l) => l.status !== "committed")
+        ? "locked"
+        : ticketed.has(`${c.id}|${r.reportDate}`)
+          ? "billed"
+          : before.length === 0
+            ? "new"
+            : sameLines(lines, before)
+              ? "unchanged"
+              : "replace";
+      days.push({ reportId: r.id, costDate: r.reportDate, contractId: c.id, lines: action === "billed" ? [] : lines, zeroRateHours, action, existingIds });
     }
   }
 
@@ -171,13 +182,15 @@ export function planFill(input: {
 export function fillSummary(plan: FillPlan) {
   const count = (a: DayCharge["action"]) => plan.days.filter((d) => d.action === a).length;
   const toWrite = plan.days.filter((d) => d.action === "new" || d.action === "replace");
+  const billedIds = plan.days.filter((d) => d.action === "billed").flatMap((d) => d.existingIds);
   return {
     newDays: count("new"),
+    billed: count("billed"),
     replaced: count("replace"),
     unchanged: count("unchanged"),
     locked: count("locked"),
-    removed: plan.stale.length,
     lines: toWrite.flatMap((d) => d.lines),
-    deleteIds: [...toWrite.flatMap((d) => d.existingIds), ...plan.stale],
+    removed: plan.stale.length + billedIds.length,
+    deleteIds: [...toWrite.flatMap((d) => d.existingIds), ...billedIds, ...plan.stale],
   };
 }

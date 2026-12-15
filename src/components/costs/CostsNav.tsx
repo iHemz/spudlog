@@ -6,6 +6,7 @@ const TABS = [
   { href: "/contracts", label: "Contracts" },
   { href: "/fill", label: "Fill from DDRs" },
   { href: "/import", label: "Import statement" },
+  { href: "/check", label: "Ticket check" },
 ] as const;
 
 /** Tabs across the cost screens of one well. */

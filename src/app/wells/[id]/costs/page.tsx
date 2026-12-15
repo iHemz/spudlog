@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { CostDashboardView } from "@/components/costs/CostDashboardView";
 import { CostsNav } from "@/components/costs/CostsNav";
 import { canWriteCosts } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
-import { afeSummary, BUCKET_LABELS } from "@/lib/costs/afe";
-import { formatInches, formatMoney, formatNumber } from "@/lib/format";
-import { loadAfe } from "@/lib/wells/costs";
+import { costDashboard } from "@/lib/costs/dashboard";
+import { ticketCheck } from "@/lib/costs/ticketCheck";
+import { formatMoney } from "@/lib/format";
+import { listVendors, loadAfe, loadContracts, loadCostLines } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
 
 export const metadata: Metadata = { title: "Costs" };
@@ -23,14 +25,11 @@ export default function CostsPage({ params }: PageProps<"/wells/[id]/costs">) {
 async function Costs({ params }: Pick<PageProps<"/wells/[id]/costs">, "params">) {
   const member = await requireMember();
   const { id } = await params;
-  const [well, afe] = await Promise.all([loadWell(id), loadAfe(id)]);
+  const [well, afe, lines, contracts, vendors] = await Promise.all([loadWell(id), loadAfe(id), loadCostLines(id), loadContracts(id), listVendors()]);
   if (!well) notFound();
-  const summary = afeSummary(afe.lines, afe.fxRateUsdNgn);
   const canEdit = canWriteCosts(member.role);
-  const section = (sid: string | null) => {
-    const s = sid ? well.sections.find((x) => x.id === sid) : undefined;
-    return s ? `${formatInches(s.sizeIn)} section` : "Whole well";
-  };
+  const dashboard = costDashboard(afe.lines, lines, afe.fxRateUsdNgn, afe.overrunWarnPct);
+  const issues = ticketCheck({ lines, contracts, vendors, reports: well.reports, activities: well.activities, events: well.nptEvents, money: formatMoney });
 
   return (
     <>
@@ -51,7 +50,7 @@ async function Costs({ params }: Pick<PageProps<"/wells/[id]/costs">, "params">)
         )}
       </div>
 
-      {afe.lines.length === 0 ? (
+      {afe.lines.length === 0 && lines.length === 0 ? (
         <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
           <p className="font-medium">No AFE yet</p>
           <p className="mt-1 text-sm text-slate-500">
@@ -61,60 +60,17 @@ async function Costs({ params }: Pick<PageProps<"/wells/[id]/costs">, "params">)
           </p>
         </div>
       ) : (
-        <div className="space-y-6">
-          <section className="grid grid-cols-2 gap-3 md:grid-cols-3" aria-label="AFE summary">
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">AFE total</p>
-              <p className="mt-1 text-2xl font-semibold">{formatMoney(summary.totalNgn)}</p>
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Exchange rate</p>
-              <p className="mt-1 text-2xl font-semibold">{afe.fxRateUsdNgn ? `₦${formatNumber(afe.fxRateUsdNgn)}` : "—"}</p>
-              <p className="text-sm text-slate-500">per $1</p>
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Warn at</p>
-              <p className="mt-1 text-2xl font-semibold">{formatNumber(afe.overrunWarnPct)}%</p>
-              <p className="text-sm text-slate-500">of a bucket&apos;s budget</p>
-            </div>
-          </section>
-
-          <section className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="w-full text-sm">
-              <caption className="px-4 py-3 text-left font-semibold">Budget by bucket</caption>
-              <thead className="bg-slate-50 text-left text-slate-500">
-                <tr>
-                  <th className="px-4 py-2 font-medium">Bucket</th>
-                  <th className="px-4 py-2 font-medium">Section</th>
-                  <th className="px-4 py-2 text-right font-medium">Budget</th>
-                  <th className="px-4 py-2 text-right font-medium">In naira</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {summary.byBucket.flatMap(({ bucket, ngn }) => {
-                  const rows = afe.lines.filter((l) => l.bucket === bucket);
-                  return rows.map((l, i) => (
-                    <tr key={`${bucket}-${l.sectionId}-${l.currency}`}>
-                      <td className="px-4 py-2">{i === 0 ? BUCKET_LABELS[bucket] : ""}</td>
-                      <td className="px-4 py-2 text-slate-600">{section(l.sectionId)}</td>
-                      <td className="px-4 py-2 text-right">{formatMoney(l.budgetAmount, l.currency)}</td>
-                      <td className="px-4 py-2 text-right">{i === rows.length - 1 ? formatMoney(ngn) : ""}</td>
-                    </tr>
-                  ));
-                })}
-              </tbody>
-              <tfoot className="border-t border-slate-200 font-semibold">
-                <tr>
-                  <td className="px-4 py-2" colSpan={3}>
-                    Total
-                  </td>
-                  <td className="px-4 py-2 text-right">{formatMoney(summary.totalNgn)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </section>
-          <p className="text-sm text-slate-500">Spend against each bucket, with overrun flags, comes with the cost dashboard.</p>
-        </div>
+        <CostDashboardView
+          wellId={id}
+          dashboard={dashboard}
+          sections={well.sections}
+          fxRateUsdNgn={afe.fxRateUsdNgn}
+          warnPct={afe.overrunWarnPct}
+          ticketIssues={{
+            errors: issues.filter((i) => i.severity === "error").length,
+            warnings: issues.filter((i) => i.severity === "warning").length,
+          }}
+        />
       )}
     </>
   );
