@@ -1,3 +1,4 @@
+import { isRole, ROLE_LABELS } from "@/lib/auth/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
@@ -55,7 +56,7 @@ async function Join({ params }: Pick<PageProps<"/join/[token]">, "params">) {
   const intro = (
     <p>
       You&apos;re invited to <strong className="text-slate-900">{invite.company_name}</strong> as{" "}
-      {invite.role === "admin" ? "an admin" : `an ${invite.role}`}, as <strong className="text-slate-900">{invite.email}</strong>.
+      {isRole(invite.role) ? ROLE_LABELS[invite.role].withArticle : invite.role}, as <strong className="text-slate-900">{invite.email}</strong>.
       The link works until {formatDate(invite.expires_at.slice(0, 10))}.
     </p>
   );

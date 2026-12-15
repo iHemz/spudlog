@@ -1,3 +1,4 @@
+import { canWriteDrilling } from "@/lib/auth/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,7 +32,7 @@ async function Import({ params }: Pick<PageProps<"/wells/[id]/import">, "params"
         <Link href={`/wells/${id}/reports`} className="text-slate-500 underline">{data.well.name} reports</Link>
       </p>
       <h1 className="mb-4 text-2xl font-semibold">Import daily reports</h1>
-      {member.role === "viewer" ? (
+      {!canWriteDrilling(member.role) ? (
         <p className="text-sm text-slate-600">Viewers can&apos;t import reports.</p>
       ) : (
         <ReportImport userId={member.userId} well={data.well} reports={data.reports} sections={data.sections} />

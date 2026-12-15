@@ -1,3 +1,4 @@
+import { canWriteDrilling } from "@/lib/auth/roles";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -25,7 +26,7 @@ async function DailyReport({ params }: Pick<PageProps<"/wells/[id]/reports/[date
     date,
     companyName: member.company.name,
     base: `/wells/${id}/reports`,
-    editHref: member.role === "viewer" ? undefined : `/wells/${id}/report?date=${date}`,
+    editHref: !canWriteDrilling(member.role) ? undefined : `/wells/${id}/report?date=${date}`,
   });
   if (!view) notFound();
   return view;

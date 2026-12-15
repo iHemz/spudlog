@@ -1,3 +1,4 @@
+import { canWriteDrilling } from "@/lib/auth/roles";
 import "server-only";
 import { z } from "zod";
 import type { Role } from "@/lib/auth/session";
@@ -43,7 +44,7 @@ export async function saveReports(role: Role, items: SyncItem[]): Promise<SaveOu
     const id = reportId(item.report);
     const reject = (errors: string[]): SaveOutcome => ({ id, status: "rejected", errors });
 
-    if (role === "viewer") {
+    if (!canWriteDrilling(role)) {
       outcomes[index] = reject(["Viewers can't write reports."]);
       continue;
     }

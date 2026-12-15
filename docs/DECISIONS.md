@@ -94,3 +94,26 @@ not need migrating. (Open question in the scope.)
 `/demo` renders the dashboard from an in-code demo well at build time: no login, no database.
 The pitch link loads instantly and still works if the free database has paused. The same demo
 data seeds the database (`pnpm db:seed`), so the demo and the real app tell the same story.
+
+## ADR-009: Costs in the same app, with a Cost role
+
+The AFE cost tracker lives inside Spudlog rather than as a separate tool: it needs the same
+wells, hole sections, logins and daily reports, and "Fill from DDRs" turns each report day into
+rig and service costs without typing them twice.
+
+- **Roles.** A new `cost` role edits AFEs, vendors, contracts and cost lines and only reads the
+  drilling data; admins and engineers edit both; viewers read. RLS enforces it
+  (`can_write()` for drilling, `can_write_costs()` for costs), and `src/lib/auth/roles.ts`
+  mirrors it for what pages offer.
+- **Amounts.** A cost line's amount is `quantity × rate`, a generated column, so it can't drift
+  from its inputs. Committed, actual, variance and the cash plan are computed on read (ADR-004).
+- **Currency.** Naira by default; a line or budget may be in USD and converts at one exchange
+  rate per well (`well_settings`). A rate per line or per month waits for pilot feedback.
+- **Buckets.** A fixed list (rig, drilling services, mud, cement, casing and tubulars,
+  logistics, security and community, contingency, other), like activity codes, until operators'
+  own lists arrive.
+- **Contracts carry a bucket**, so a rig's day rate lands in "rig" when filled from a DDR; cost
+  lines carry a `rate_item` (day, standby, or a unit rate's name) so the ticket check compares
+  like with like.
+- **Saving an AFE replaces it** (`save_afe`): the setup screen edits the whole table, so one
+  transaction deletes and inserts, with the settings alongside.

@@ -1,3 +1,4 @@
+import { canWriteDrilling } from "@/lib/auth/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,12 +28,15 @@ async function Well({ params }: { params: PageProps<"/wells/[id]">["params"] }) 
   const data = await loadWell(id);
   if (!data) notFound();
 
-  const canWrite = member.role !== "viewer";
+  const canWrite = canWriteDrilling(member.role);
   return (
     <>
       <div className="mb-4 flex flex-wrap justify-end gap-2">
         <Link href={`/wells/${id}/reports`} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
           All reports
+        </Link>
+        <Link href={`/wells/${id}/costs`} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+          Costs
         </Link>
         {canWrite && (
           <Link href={`/wells/${id}/report`} className="rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">

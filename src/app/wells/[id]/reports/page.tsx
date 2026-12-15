@@ -1,3 +1,4 @@
+import { canWriteDrilling } from "@/lib/auth/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ async function Reports({ params }: Pick<PageProps<"/wells/[id]/reports">, "param
   const data = await loadWell(id);
   if (!data) notFound();
   const days = dailySummaries(data.well, data.reports, data.activities, data.nptEvents).reverse();
-  const canWrite = member.role !== "viewer";
+  const canWrite = canWriteDrilling(member.role);
 
   return (
     <>

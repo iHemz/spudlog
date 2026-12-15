@@ -333,3 +333,90 @@ describe("team invitations", () => {
     expect(await as(CARL, "select id from public.wells")).toEqual([]);
   });
 });
+
+describe("cost tracker", () => {
+  const COSTA = "e0000000-0000-4000-8000-00000000000e"; // cost role, company A
+  let vendor: string;
+
+  beforeAll(async () => {
+    await db.exec(`insert into auth.users values ('${COSTA}', 'c@x')`);
+    await db.exec(`insert into public.profiles (id, company_id, role) values ('${COSTA}', '${companyA}', 'cost')`);
+  });
+
+  it("lets the cost role read drilling data but not change it", async () => {
+    const names = async () => (await as<{ name: string }>(COSTA, "select name from public.wells order by name")).map((w) => w.name);
+    const before = await names();
+    expect(before).toContain("A-1");
+    await expect(
+      as(COSTA, "insert into public.wells (company_id, name) values ($1, 'C-1')", [companyA]),
+    ).rejects.toThrow(/row-level security/);
+    await as(COSTA, "update public.wells set name = 'X'"); // RLS: matches no rows
+    expect(await names()).toEqual(before);
+  });
+
+  it("lets cost users and admins record costs, not viewers or other companies", async () => {
+    [{ id: vendor }] = await as<{ id: string }>(
+      COSTA,
+      "insert into public.vendors (company_id, name, service_type) values ($1, 'Atlas Rig Services', 'rig') returning id",
+      [companyA],
+    );
+    await expect(
+      as(VERA, "insert into public.vendors (company_id, name) values ($1, 'V')", [companyA]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      as(BOB, "insert into public.cost_lines (company_id, well_id, cost_date, bucket, rate) values ($1, $2, '2026-12-01', 'rig', 1)", [companyA, wellA]),
+    ).rejects.toThrow(/row-level security/);
+    expect(await as(BOB, "select id from public.vendors")).toEqual([]);
+    expect(await as(VERA, "select name from public.vendors")).toEqual([{ name: "Atlas Rig Services" }]);
+  });
+
+  it("refuses a second vendor with the same name, whatever the case", async () => {
+    await expect(
+      as(ALICE, "insert into public.vendors (company_id, name) values ($1, ' atlas rig services ')", [companyA]),
+    ).rejects.toThrow(/vendors_name_idx/);
+  });
+
+  it("works out each line's amount as quantity x rate, and checks buckets", async () => {
+    const [line] = await as<{ amount: string }>(
+      COSTA,
+      `insert into public.cost_lines (company_id, well_id, vendor_id, cost_date, bucket, rate_item, quantity, rate, currency)
+       values ($1, $2, $3, '2026-12-01', 'rig', 'day', 0.75, 18000, 'USD') returning amount`,
+      [companyA, wellA, vendor],
+    );
+    expect(line.amount).toBe("13500.00");
+    await expect(
+      as(COSTA, "insert into public.cost_lines (company_id, well_id, cost_date, bucket, rate, amount) values ($1, $2, '2026-12-01', 'rig', 1, 99)", [companyA, wellA]),
+    ).rejects.toThrow(/non-DEFAULT value into column "amount"/);
+    await expect(
+      as(COSTA, "insert into public.cost_lines (company_id, well_id, cost_date, bucket, rate) values ($1, $2, '2026-12-01', 'catering', 1)", [companyA, wellA]),
+    ).rejects.toThrow(/check/);
+    await expect(
+      as(COSTA, "insert into public.cost_lines (company_id, well_id, cost_date, bucket, rate, source) values ($1, $2, '2026-12-01', 'rig', 1, 'ddr')", [companyA, wellA]),
+    ).rejects.toThrow(/check/);
+  });
+
+  it("saves a whole AFE and its settings in one call, replacing the last one", async () => {
+    const save = (user: string, lines: object[], fx: number | null = 1500) =>
+      as(user, "select public.save_afe($1, $2::jsonb, $3, 85)", [wellA, JSON.stringify(lines), fx]);
+    await save(COSTA, [
+      { bucket: "rig", budget_amount: 450000, currency: "USD" },
+      { bucket: "mud", budget_amount: 90000000 },
+    ]);
+    await save(COSTA, [{ bucket: "rig", budget_amount: 500000, currency: "USD" }]);
+    expect(await as(VERA, "select bucket, budget_amount, currency from public.afe_lines")).toEqual([
+      { bucket: "rig", budget_amount: "500000.00", currency: "USD" },
+    ]);
+    expect(await as(VERA, "select fx_rate_usd_ngn, overrun_warn_pct from public.well_settings")).toEqual([
+      { fx_rate_usd_ngn: "1500.0000", overrun_warn_pct: "85.00" },
+    ]);
+    await expect(save(VERA, [])).rejects.toThrow(/row-level security/);
+    await expect(save(BOB, [])).rejects.toThrow(/well not found/);
+    await expect(save(COSTA, [{ bucket: "rig", budget_amount: 1 }, { bucket: "rig", budget_amount: 2 }])).rejects.toThrow(/duplicate key/);
+  });
+
+  it("lets an admin give someone the cost role", async () => {
+    await as(ALICE, "select public.set_member_role($1, 'viewer')", [COSTA]);
+    await as(ALICE, "select public.set_member_role($1, 'cost')", [COSTA]);
+    expect(await as(ALICE, "select role from public.profiles where id = $1", [COSTA])).toEqual([{ role: "cost" }]);
+  });
+});

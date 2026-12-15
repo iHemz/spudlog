@@ -1,3 +1,4 @@
+import { canWriteDrilling } from "@/lib/auth/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -21,7 +22,7 @@ export default function WellsPage() {
 async function WellsList() {
   const member = await requireMember();
   const wells = await listWells();
-  const canWrite = member.role !== "viewer";
+  const canWrite = canWriteDrilling(member.role);
 
   // With signal, save each well and its report form on the device for the rig.
   const offlineUrls = wells.flatMap(({ well }) =>

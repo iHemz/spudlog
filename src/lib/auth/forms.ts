@@ -23,7 +23,9 @@ export const companySchema = z.object({
   fullName: z.string().trim().max(120).default(""),
 });
 
-export const ROLES = ["admin", "engineer", "viewer"] as const;
+import { ROLES } from "./roles";
+
+export { ROLES };
 
 export const inviteSchema = z.object({
   email,
