@@ -5,14 +5,17 @@
 Spudlog replaces the workbooks a well engineering team uses to track a well day by day. The
 wellsite engineer files the daily drilling report (DDR) on a phone in under ten minutes, even
 offline. The office sees planned vs actual depth, NPT by vendor and category, ROP by section and
-a projected finish date, all computed from those reports with no manual charting.
+a projected finish date, all computed from those reports with no manual charting. The cost
+controller tracks spend against the AFE: costs filled from the same reports, vendor statements
+checked against contracts and the DDR, and an estimated final cost.
 
 **Live demo:** [spudlog.williamsab.dev/demo](https://spudlog.williamsab.dev/demo) shows a
-fictional 9,500 ft land well, 14 days in, 1.6 days behind plan. No login needed.
+fictional 9,500 ft land well, 14 days in, 1.6 days behind plan, and
+[its costs](https://spudlog.williamsab.dev/demo/costs) against a ₦2.76 bn AFE. No login needed.
 
-> Status: v1, in pilot. Wells and plans, the DDR form (offline included), the dashboard,
-> history, printable DDRs, Excel export and CSV import are done. Next: inviting a team into one
-> company, and the operator's own activity codes. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: v1 in pilot, with the AFE cost tracker (the first v2 module) ready to try. Wells and
+> plans, the DDR form (offline included), the dashboard, history, printable DDRs, Excel export,
+> CSV import, team invites and costs are done. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ![Well dashboard: depth, days behind plan, projected finish, NPT, and the planned vs actual depth curve](docs/screenshots/dashboard.png)
 
@@ -38,6 +41,11 @@ phone, so it opens with no signal at all. Details: [ADR-005](docs/DECISIONS.md).
 | NPT and ROP views | Sortable tables |
 | Lookahead finish date | The plan's date, labelled, when data is thin |
 | Excel export and printable DDR | CSV; print the page |
+| AFE by bucket and hole section, naira or dollars | Paste it from Excel |
+| Contracts and cost lines; vendor statements | CSV import, checked row by row |
+| Costs filled from the DDRs (day rate, standby, zero rate) | Enter the line by hand |
+| Spend vs AFE with overrun flags; ticket check | Excel export; printable cost report |
+| Cash plan and estimated final cost | The same numbers as a table |
 
 ## Stack
 
@@ -60,12 +68,13 @@ pnpm e2e            # browser tests on desktop and phone (after pnpm build)
 ```
 
 Sign-in and real wells need a free Supabase project: follow [docs/SETUP.md](docs/SETUP.md)
-(about 10 minutes). Then `pnpm db:seed you@example.com` loads the demo well into it.
+(about 10 minutes). Then `pnpm db:seed you@example.com` loads the demo well and its costs into it.
 
 ## Layout
 
 ```
 src/lib/drilling/      Domain: types, calculations, DDR checks, imports, demo well (pure TS, tested)
+src/lib/costs/         Costs: AFE, contracts, fill from DDRs, ticket check, cash plan (pure TS, tested)
 src/lib/offline/       Device outbox and sync
 src/components/        React components by feature
 src/app/               Routes: pages, /demo, /api/v1, /dev (test playground, off in production)

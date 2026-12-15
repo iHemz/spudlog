@@ -18,5 +18,5 @@ test("Fill from DDRs charges each report day on the rig contract", async ({ page
   await fill.getByLabel("From").fill("2026-12-10");
   await expect(summary).toContainText("5 new");
   await expect(fill.getByRole("button", { name: "Fill costs" })).toBeEnabled();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

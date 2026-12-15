@@ -12,6 +12,9 @@ const FLAG: Record<BucketFlag, { text: string; badge: string; bar: string }> = {
   unbudgeted: { text: "No budget", badge: "bg-red-100 text-red-800", bar: "bg-red-600" },
 };
 
+/** The used share carries the status colour too: on phones the status column is hidden. */
+const USED_TEXT: Record<BucketFlag, string> = { ok: "", warning: "font-medium text-amber-700", over: "font-medium text-red-700", unbudgeted: "font-medium text-red-700" };
+
 function Card({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-4">
@@ -91,29 +94,29 @@ export function CostDashboardView(props: {
           <thead className="bg-slate-50 text-left text-slate-500">
             <tr>
               <th className="px-3 py-2 font-medium">Bucket</th>
-              <th className="px-3 py-2 text-right font-medium">Budget</th>
+              <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">Budget</th>
               <th className="px-3 py-2 text-right font-medium">Spent</th>
               <th className="px-3 py-2 font-medium">Used</th>
-              <th className="px-3 py-2 text-right font-medium">Remaining</th>
-              <th className="px-3 py-2 font-medium">Status</th>
+              <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">Remaining</th>
+              <th className="hidden px-3 py-2 font-medium sm:table-cell">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {d.byBucket.map((b) => (
               <tr key={b.bucket}>
                 <td className="whitespace-nowrap px-3 py-2">{BUCKET_LABELS[b.bucket]}</td>
-                <td className="whitespace-nowrap px-3 py-2 text-right">{formatMoney(b.budget)}</td>
+                <td className="hidden whitespace-nowrap px-3 py-2 text-right sm:table-cell">{formatMoney(b.budget)}</td>
                 <td className="whitespace-nowrap px-3 py-2 text-right">{formatMoney(b.spent)}</td>
                 <td className="px-3 py-2">
                   <div className="flex items-center gap-2">
-                    <div className="h-2 w-16 overflow-hidden rounded bg-slate-100" aria-hidden>
+                    <div className="hidden h-2 w-16 overflow-hidden rounded bg-slate-100 sm:block" aria-hidden>
                       <div className={`h-full ${FLAG[b.flag].bar}`} style={{ width: `${Math.min(100, (b.used ?? 1) * 100)}%` }} />
                     </div>
-                    <span className="whitespace-nowrap">{used(b.used)}</span>
+                    <span className={`whitespace-nowrap ${USED_TEXT[b.flag]}`}>{used(b.used)}</span>
                   </div>
                 </td>
-                <td className={`whitespace-nowrap px-3 py-2 text-right ${b.remaining < 0 ? "text-red-700" : ""}`}>{formatMoney(b.remaining)}</td>
-                <td className="px-3 py-2">
+                <td className={`hidden whitespace-nowrap px-3 py-2 text-right sm:table-cell ${b.remaining < 0 ? "text-red-700" : ""}`}>{formatMoney(b.remaining)}</td>
+                <td className="hidden px-3 py-2 sm:table-cell">
                   <span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ${FLAG[b.flag].badge}`}>{FLAG[b.flag].text}</span>
                 </td>
               </tr>
@@ -122,11 +125,11 @@ export function CostDashboardView(props: {
           <tfoot className="border-t border-slate-200 font-semibold">
             <tr>
               <td className="px-3 py-2">Total</td>
-              <td className="whitespace-nowrap px-3 py-2 text-right">{formatMoney(d.budget)}</td>
+              <td className="hidden whitespace-nowrap px-3 py-2 text-right sm:table-cell">{formatMoney(d.budget)}</td>
               <td className="whitespace-nowrap px-3 py-2 text-right">{formatMoney(d.spent)}</td>
               <td className="px-3 py-2">{used(d.used)}</td>
-              <td className="whitespace-nowrap px-3 py-2 text-right">{formatMoney(d.remaining)}</td>
-              <td />
+              <td className="hidden whitespace-nowrap px-3 py-2 text-right sm:table-cell">{formatMoney(d.remaining)}</td>
+              <td className="hidden sm:table-cell" />
             </tr>
           </tfoot>
         </table>
