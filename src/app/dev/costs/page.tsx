@@ -34,7 +34,7 @@ export default function CostsPlayground() {
             events={nptEvents}
             contracts={demoContracts}
             vendors={demoVendors}
-            existing={[]}
+            existing={demoLines}
             canEdit
           />
         </section>
