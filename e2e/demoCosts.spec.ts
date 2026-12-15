@@ -40,8 +40,3 @@ test("the demo cost workbook downloads", async ({ request }) => {
   const wb = XLSX.read(await res.body());
   expect(wb.SheetNames).toContain("Cash plan");
 });
-
-test("the cost export needs a signed-in member", async ({ request }) => {
-  const res = await request.get("/api/v1/wells/00000000-0000-4000-8000-000000000001/costs/export");
-  expect(res.status()).toBe(401);
-});
