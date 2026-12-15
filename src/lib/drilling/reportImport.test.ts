@@ -19,6 +19,14 @@ describe("parseCsv", () => {
       ["1", "2"],
     ]);
   });
+
+  it("keeps an inch mark inside a cell as text", () => {
+    expect(parseCsv('item,joints\n9-5/8" 47# L80 BTC,24\n"13-3/8"" casing, R3",6')).toEqual([
+      ["item", "joints"],
+      ['9-5/8" 47# L80 BTC', "24"],
+      ['13-3/8" casing, R3', "6"],
+    ]);
+  });
 });
 
 describe("parseReportsCsv", () => {

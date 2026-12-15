@@ -22,7 +22,10 @@ export const REPORT_CSV_TEMPLATE = [
   "2027-01-11,,16:30,06:00,tripping,POOH for BHA change,,,,,,Good hole condition",
 ].join("\n");
 
-/** Splits CSV text into rows of cells: commas, semicolons or tabs; quoted cells may hold them. */
+/**
+ * Splits CSV text into rows of cells: commas, semicolons or tabs; quoted cells may hold them.
+ * A quote opens a quoted cell only at the cell's start, so an inch mark (9-5/8" casing) is text.
+ */
 export function parseCsv(text: string): string[][] {
   const delimiter = text.includes("\t") ? "\t" : (text.split(/\r?\n/)[0].match(/;/g)?.length ?? 0) > (text.split(/\r?\n/)[0].match(/,/g)?.length ?? 0) ? ";" : ",";
   const rows: string[][] = [];
@@ -37,7 +40,7 @@ export function parseCsv(text: string): string[][] {
         i++;
       } else if (ch === '"') quoted = false;
       else cell += ch;
-    } else if (ch === '"') quoted = true;
+    } else if (ch === '"' && cell === "") quoted = true;
     else if (ch === delimiter) {
       row.push(cell);
       cell = "";

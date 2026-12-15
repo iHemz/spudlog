@@ -166,3 +166,11 @@ belong to wells and hole sections, and the same people log in.
   record; stock at a location is their sum (ADR-004). A correction needs a reason, and a tally
   marked run records its own movement out of the well's stock.
 - **Tests.** The scope says Jest; the project uses Vitest (ADR-006), with the same assertions.
+- **Stock sheet import.** Each row becomes an opening-stock correction (so it's in the log, with
+  a reason) at its location. Items are matched by standard name, read from one cell when the
+  sheet writes them that way (`9-5/8" 47# L-80 BTC`), or added as free text for cleanup;
+  unknown places become yards, or the well's location when the name is a well's.
+- **Well locations** are made the first time pipe goes to a well, so nobody sets them up.
+- **Low stock** is casing or tubing with fewer joints in the yards than a threshold set on the
+  screen (10 by default); below zero anywhere means a missing or doubled movement. Shortages
+  against each well's needs come with string needs (day 5).

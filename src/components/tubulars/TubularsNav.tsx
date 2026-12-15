@@ -1,7 +1,12 @@
 import Link from "next/link";
 
-/** Company-wide pipe screens. Stock and movements join on day 2. */
-const TABS = [{ href: "/catalogue", label: "Catalogue" }] as const;
+/** Company-wide pipe screens. */
+const TABS = [
+  { href: "", label: "Stock" },
+  { href: "/movements", label: "Movements" },
+  { href: "/import", label: "Import stock" },
+  { href: "/catalogue", label: "Catalogue" },
+] as const;
 
 export function TubularsNav({
   current,
