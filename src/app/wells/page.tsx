@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { OfflineReadiness } from "@/components/app/OfflineReadiness";
 import { WarmPages } from "@/components/app/WarmPages";
 import { requireMember } from "@/lib/auth/session";
 import { lookahead } from "@/lib/drilling/calc";
@@ -54,6 +55,7 @@ async function WellsList() {
           ))}
         </ul>
       )}
+      <OfflineReadiness urls={offlineUrls} />
     </>
   );
 }

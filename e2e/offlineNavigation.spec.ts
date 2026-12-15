@@ -132,3 +132,12 @@ test("after a lost connection, the crash screen reloads the page once by itself"
   await page.waitForTimeout(1500);
   expect(loads).toBe(1);
 });
+
+test("the wells list says when this browser is ready to work offline", async ({ page }) => {
+  await page.goto("/dev/links");
+  await controlled(page);
+  await page.reload(); // the helper now runs this page and saves the form
+  await expect(page.getByText("Ready offline: 1 page saved on this device.")).toBeVisible({ timeout: 20_000 });
+  await page.getByText("Ready offline").click();
+  await expect(page.getByText("Running on this page")).toBeVisible();
+});

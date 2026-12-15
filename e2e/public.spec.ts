@@ -32,3 +32,10 @@ test("the team page needs a signed-in member", async ({ page }) => {
   await page.goto("/team");
   await expect(page).toHaveURL(/\/login/);
 });
+
+// Service workers are blocked in this spec, as in a private tab or with website data blocked.
+test("the offline check says so when the offline helper can't run", async ({ page }) => {
+  await page.goto("/dev/links");
+  await expect(page.getByText(/^! /)).toBeVisible();
+  await expect(page.getByText(/can't keep Spudlog for offline use|isn't running on this page/)).toBeVisible();
+});

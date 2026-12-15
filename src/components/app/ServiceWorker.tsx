@@ -6,12 +6,24 @@ import { useEffect } from "react";
  * Registers public/sw.js so the app opens with no signal. Production only:
  * in development it would serve stale pages over hot reload.
  */
+/** Where a failed registration's error is kept for this tab. */
+export const SW_ERROR = "spudlog:sw-error";
+
 export function ServiceWorker() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js").catch(() => {
-      // No service worker (old browser, private mode): the app still works online.
-    });
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then(() => sessionStorage.removeItem(SW_ERROR))
+      .catch((error: unknown) => {
+        // No service worker (private tab, blocked storage): the app still
+        // works online. Kept for the "Ready offline" check to show.
+        try {
+          sessionStorage.setItem(SW_ERROR, error instanceof Error ? `${error.name}: ${error.message}` : String(error));
+        } catch {
+          // Storage blocked too.
+        }
+      });
   }, []);
   return null;
 }
