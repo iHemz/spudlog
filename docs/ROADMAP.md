@@ -65,7 +65,7 @@ Scope: the "AFE Cost Tracker: Scope" doc. Decisions: ADR-009.
 | 1 · Wed 16 Dec | ✅ Cost tables and RLS, Cost role, AFE setup with paste from Excel. Migration `20261219000000_cost_tracker.sql` |
 | 2 · Thu 17 Dec | ✅ Vendors and contracts, cost lines with filters and status, vendor statement import checked against the contract |
 | 3 · Fri 18 Dec | ✅ "Fill from DDRs": operating time at the day rate, NPT at standby, the vendor's own NPT at zero; safe to re-run. Migration `20261220000000_cost_quantity_precision.sql` |
-| 4 · Sat 19 Dec | Cost dashboard and overrun flags, ticket check |
+| 4 · Sat 19 Dec | ✅ Cost dashboard (spend vs AFE by bucket and section, flags, spend to date), ticket check against contracts and DDRs |
 | 5 · Mon 21 Dec | Cash plan, Excel export, printable cost report, demo data |
 | 6 · Tue 22 Dec | Playwright tests of cost entry, mobile check, deploy, send to Victor |
 

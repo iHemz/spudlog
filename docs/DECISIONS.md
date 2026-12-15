@@ -126,3 +126,11 @@ rig and service costs without typing them twice.
   contracts charge standby, repair time and moves.
 - **Quantities to 8 decimals**, so hours charged as days stay exact to the cent
   (20 h of $18,000 is $15,000.00, not $14,999.40).
+- **Spend** is every cost line, whatever its status: committed, invoiced and paid are stages of
+  the same money. A bucket is flagged near budget from the well's warning level (default 90%),
+  over past 100%, and "no budget" when it has spend but no AFE line.
+- **The ticket check** compares vendor charges with the contract (rate, dates), with each other
+  (the same ticket line twice) and with the DDR: day and standby charges may not exceed what the
+  day's report supports under the Fill from DDRs rules. A day both filled from the DDR and
+  charged on the vendor's ticket is flagged as counted twice; the ticket wins, and Fill from
+  DDRs no longer fills days the vendor's ticket already charges.

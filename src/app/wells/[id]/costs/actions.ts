@@ -302,3 +302,21 @@ export async function fillFromDdrs(input: z.input<typeof fillSchema>): Promise<R
   done(wellId);
   return { errors: [], count: s.newDays + s.replaced, replaced: s.replaced, removed: s.removed, locked: s.locked };
 }
+
+/** Removes lines filled from DDRs (only those still committed), e.g. where the vendor's ticket now charges the day. */
+export async function removeFilledLines(wellId: string, ids: string[]): Promise<Result> {
+  const member = await costWriter();
+  if (isResult(member)) return member;
+  if (!ids.length || ids.some((id) => !z.uuid().safeParse(id).success)) return { errors: ["Nothing to remove."] };
+  const supabase = await createSupabaseServerClient();
+  const { error, count } = await supabase
+    .from("cost_lines")
+    .delete({ count: "exact" })
+    .in("id", ids)
+    .eq("well_id", wellId)
+    .eq("source", "ddr")
+    .eq("status", "committed");
+  if (error) return { errors: [`Could not remove the lines: ${error.message}`] };
+  done(wellId);
+  return { errors: [], count: count ?? 0 };
+}

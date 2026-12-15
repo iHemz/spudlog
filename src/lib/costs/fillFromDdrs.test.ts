@@ -158,7 +158,7 @@ describe("planFill", () => {
         filled({ id: "b", reportId: "r2", costDate: "2026-12-02", quantity: 1 }), // r2 was a full day before the NPT was logged
         filled({ id: "c", reportId: "r3", costDate: "2026-12-03", status: "invoiced" }),
         filled({ id: "d", contractId: "c-old", costDate: "2026-12-02", reportId: "r2" }), // a contract since deleted or re-dated
-        filled({ id: "e", source: "manual", reportId: null }),
+        filled({ id: "e", source: "manual", reportId: null, contractId: null, rateItem: null }), // a manual cost, not a day charge
       ],
     });
     expect(plan.days.map((d) => `${d.reportId} ${d.action} ${d.existingIds}`)).toEqual(["r1 unchanged a", "r2 replace b", "r3 locked c"]);
@@ -167,6 +167,22 @@ describe("planFill", () => {
     expect([s.newDays, s.replaced, s.unchanged, s.locked, s.removed]).toEqual([0, 1, 1, 1, 1]);
     expect(s.deleteIds).toEqual(["b", "d"]);
     expect(s.lines.map((l) => l.reportId)).toEqual(["r2", "r2"]);
+  });
+
+  it("doesn't fill a day the vendor's own ticket already charges, and removes what was filled", () => {
+    const plan = planFill({
+      reports,
+      activities,
+      events,
+      contracts: [rig],
+      vendors,
+      existing: [filled({ id: "a" }), filled({ id: "t", source: "import", ticketRef: "ATL-1" })],
+    });
+    const r1 = plan.days.find((d) => d.reportId === "r1")!;
+    expect([r1.action, r1.lines, r1.existingIds]).toEqual(["billed", [], ["a"]]);
+    const s = fillSummary(plan);
+    expect([s.newDays, s.billed, s.removed]).toEqual([2, 1, 1]);
+    expect(s.deleteIds).toEqual(["a"]);
   });
 
   it("fills a date range only, and notes reports with no time and wells with no timed contract", () => {

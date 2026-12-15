@@ -17,6 +17,7 @@ const ACTION_LABELS: Record<DayCharge["action"], { text: string; className: stri
   replace: { text: "Updated", className: "bg-amber-100 text-amber-900" },
   unchanged: { text: "Already filled", className: "bg-slate-100 text-slate-600" },
   locked: { text: "Invoiced, kept", className: "bg-slate-100 text-slate-600" },
+  billed: { text: "Vendor ticket", className: "bg-sky-100 text-sky-800" },
 };
 
 export function FillFromDdrs(props: {
@@ -78,7 +79,8 @@ export function FillFromDdrs(props: {
         <p>
           Each report day is charged on every contract with a day or standby rate that covers it: the operating hours at the day rate,
           NPT at the standby rate (or the day rate, if there&apos;s none). NPT logged against the contract&apos;s own vendor isn&apos;t
-          charged. Filling again updates days whose report changed, and leaves invoiced or paid lines alone.
+          charged. Filling again updates days whose report changed, and leaves invoiced or paid lines alone. A day already charged
+          from the vendor&apos;s ticket isn&apos;t filled, so it isn&apos;t counted twice.
         </p>
         <div className="mt-3 grid max-w-md grid-cols-2 gap-2">
           <label>
@@ -96,6 +98,7 @@ export function FillFromDdrs(props: {
         <p className="font-medium">
           {s.newDays} new, {s.replaced} to update, {s.unchanged} already filled
           {s.locked > 0 && `, ${s.locked} invoiced or paid kept`}
+          {s.billed > 0 && `, ${s.billed} billed from the vendor's ticket`}
           {s.removed > 0 && `, ${s.removed} old ${s.removed === 1 ? "line" : "lines"} to remove`}
         </p>
         {totals.length > 0 && <p className="text-sm text-slate-500">New and updated lines: {totals.map((t) => formatMoney(t.sum, t.c)).join(" + ")}</p>}
@@ -148,8 +151,10 @@ export function FillFromDdrs(props: {
                       <span className="block text-xs text-slate-500">{BUCKET_LABELS[c.bucket]}</span>
                     </td>
                     <td className="px-3 py-2">
-                      {d.lines.length === 0
-                        ? "Nothing charged"
+                      {d.action === "billed"
+                        ? "From the vendor's ticket"
+                        : d.lines.length === 0
+                          ? "Nothing charged"
                         : d.lines.map((l) => (
                             <span key={l.rateItem} className="block whitespace-nowrap">
                               {l.rateItem === "day" ? "Day rate" : "Standby"} {formatHours(l.quantity * 24)}: {formatMoney(lineAmount(l.quantity, l.rate), l.currency)}
