@@ -42,8 +42,13 @@ export interface CostDashboard {
   remaining: number;
   used: number | null;
   byBucket: BucketSpend[];
-  /** Only when the AFE splits any bucket by section. */
+  /**
+   * Budget and spend by hole section, within the buckets the AFE splits by
+   * section (other buckets' lines carry a section too, but have no section
+   * budget to compare with). Empty when the AFE splits nothing.
+   */
   bySection: SectionSpend[];
+  sectionBuckets: CostBucket[];
   byDay: SpendDay[];
   /** USD amounts left out because the well has no exchange rate. */
   unconvertedUsd: { budget: number; spent: number };
@@ -61,9 +66,9 @@ export function flagFor(budget: number, spent: number, warnPct: number): BucketF
 export function costDashboard(afe: AfeLine[], lines: CostLine[], fxRateUsdNgn: number | null, warnPct: number): CostDashboard {
   const hasFx = fxRateUsdNgn !== null && fxRateUsdNgn > 0;
   const unconvertedUsd = { budget: 0, spent: 0 };
-  const ngn = (amount: number, currency: "NGN" | "USD", kind: "budget" | "spent") => {
+  const ngn = (amount: number, currency: "NGN" | "USD", kind: "budget" | "spent" | "section") => {
     if (currency === "USD" && !hasFx) {
-      unconvertedUsd[kind] += amount;
+      if (kind !== "section") unconvertedUsd[kind] += amount;
       return 0;
     }
     return toNaira(amount, currency, fxRateUsdNgn);
@@ -74,7 +79,11 @@ export function costDashboard(afe: AfeLine[], lines: CostLine[], fxRateUsdNgn: n
   for (const l of afe) {
     const v = ngn(l.budgetAmount, l.currency, "budget");
     budgets.set(l.bucket, (budgets.get(l.bucket) ?? 0) + v);
-    sectionBudgets.set(l.sectionId, (sectionBudgets.get(l.sectionId) ?? 0) + v);
+  }
+  const sectionBuckets = COST_BUCKETS.filter((b) => afe.some((l) => l.bucket === b && l.sectionId !== null));
+  const split = new Set<CostBucket>(sectionBuckets);
+  for (const l of afe) {
+    if (split.has(l.bucket)) sectionBudgets.set(l.sectionId, (sectionBudgets.get(l.sectionId) ?? 0) + ngn(l.budgetAmount, l.currency, "section"));
   }
 
   const spend = new Map<CostBucket, { spent: number; invoiced: number; paid: number }>();
@@ -87,7 +96,7 @@ export function costDashboard(afe: AfeLine[], lines: CostLine[], fxRateUsdNgn: n
     if (l.status !== "committed") s.invoiced += v;
     if (l.status === "paid") s.paid += v;
     spend.set(l.bucket, s);
-    sectionSpent.set(l.sectionId, (sectionSpent.get(l.sectionId) ?? 0) + v);
+    if (split.has(l.bucket)) sectionSpent.set(l.sectionId, (sectionSpent.get(l.sectionId) ?? 0) + v);
     daySpent.set(l.costDate, (daySpent.get(l.costDate) ?? 0) + v);
   }
 
@@ -107,15 +116,12 @@ export function costDashboard(afe: AfeLine[], lines: CostLine[], fxRateUsdNgn: n
     };
   });
 
-  const splitBySection = afe.some((l) => l.sectionId !== null);
   const sectionIds = [...new Set([...sectionBudgets.keys(), ...sectionSpent.keys()])];
-  const bySection = splitBySection
-    ? sectionIds.map((sectionId) => ({
-        sectionId,
-        budget: round2(sectionBudgets.get(sectionId) ?? 0),
-        spent: round2(sectionSpent.get(sectionId) ?? 0),
-      }))
-    : [];
+  const bySection = sectionIds.map((sectionId) => ({
+    sectionId,
+    budget: round2(sectionBudgets.get(sectionId) ?? 0),
+    spent: round2(sectionSpent.get(sectionId) ?? 0),
+  }));
 
   let cumulative = 0;
   const byDay = [...daySpent.entries()]
@@ -137,6 +143,7 @@ export function costDashboard(afe: AfeLine[], lines: CostLine[], fxRateUsdNgn: n
     used: budget > 0 ? spent / budget : null,
     byBucket,
     bySection,
+    sectionBuckets,
     byDay,
     unconvertedUsd: { budget: round2(unconvertedUsd.budget), spent: round2(unconvertedUsd.spent) },
   };

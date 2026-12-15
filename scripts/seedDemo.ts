@@ -1,5 +1,5 @@
 /**
- * Loads the demo company and the demo well into Supabase, from the same data
+ * Loads the demo company, the demo well and its costs into Supabase, from the same data
  * as the public /demo page. Idempotent: the demo rows have fixed ids, so
  * running it again updates them instead of duplicating.
  *
@@ -11,6 +11,7 @@
  */
 import { existsSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
+import { demoCosts, DEMO_FX_RATE, DEMO_WARN_PCT } from "../src/lib/costs/demoCosts";
 import { demoWell } from "../src/lib/drilling/demoWell";
 
 // Same files Next.js reads; .env.local wins over .env.
@@ -120,6 +121,69 @@ async function main() {
       category: e.category,
       vendor: e.vendor,
       description: e.description,
+    })),
+  );
+
+  // Costs: AFE, vendors, contracts and cost lines (amount is generated).
+  const c = demoCosts();
+  await upsert("well_settings", [
+    { well_id: d.well.id, company_id, fx_rate_usd_ngn: DEMO_FX_RATE, overrun_warn_pct: DEMO_WARN_PCT },
+  ]);
+  // AFE lines have no fixed ids: replace the well's AFE wholesale.
+  await db.from("afe_lines").delete().eq("well_id", d.well.id);
+  await upsert(
+    "afe_lines",
+    c.afe.map((l) => ({
+      company_id,
+      well_id: d.well.id,
+      bucket: l.bucket,
+      section_id: l.sectionId,
+      budget_amount: l.budgetAmount,
+      currency: l.currency,
+    })),
+  );
+  await upsert(
+    "vendors",
+    c.vendors.map((v) => ({ id: v.id, company_id, name: v.name, service_type: v.serviceType })),
+  );
+  await upsert(
+    "contracts",
+    c.contracts.map((k) => ({
+      id: k.id,
+      company_id,
+      vendor_id: k.vendorId,
+      well_id: k.wellId,
+      bucket: k.bucket,
+      description: k.description,
+      day_rate: k.dayRate,
+      standby_rate: k.standbyRate,
+      unit_rates: k.unitRates,
+      contract_value: k.contractValue,
+      currency: k.currency,
+      start_date: k.startDate,
+      end_date: k.endDate,
+    })),
+  );
+  await upsert(
+    "cost_lines",
+    c.lines.map((l) => ({
+      id: l.id,
+      company_id,
+      well_id: l.wellId,
+      vendor_id: l.vendorId,
+      contract_id: l.contractId,
+      report_id: l.reportId,
+      cost_date: l.costDate,
+      bucket: l.bucket,
+      section_id: l.sectionId,
+      description: l.description,
+      rate_item: l.rateItem,
+      quantity: l.quantity,
+      rate: l.rate,
+      currency: l.currency,
+      status: l.status,
+      ticket_ref: l.ticketRef,
+      source: l.source,
     })),
   );
 

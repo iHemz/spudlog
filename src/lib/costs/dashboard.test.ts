@@ -67,9 +67,12 @@ describe("costDashboard", () => {
     expect(d.byBucket[3].used).toBeNull();
   });
 
-  it("splits by section when the AFE does, with whole-well spend apart", () => {
-    expect(d.bySection).toEqual([
-      { sectionId: null, budget: 160_000_000, spent: 144_500_000 },
+  it("compares by section only within the buckets the AFE splits by section", () => {
+    const withRigSection = [...lines, line({ bucket: "rig", sectionId: "s1", amount: 1_000, currency: "USD" })];
+    const x = costDashboard(afe, withRigSection, 1500, 90);
+    expect(x.sectionBuckets).toEqual(["mud"]);
+    // The rig line in s1 isn't counted against s1's mud budget.
+    expect(x.bySection).toEqual([
       { sectionId: "s1", budget: 20_000_000, spent: 25_000_000 },
       { sectionId: "s2", budget: 30_000_000, spent: 0 },
     ]);

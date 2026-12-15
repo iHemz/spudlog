@@ -3,6 +3,7 @@ import Link from "next/link";
 const TABS = [
   { href: "", label: "Overview" },
   { href: "/lines", label: "Cost lines" },
+  { href: "/cash", label: "Cash plan" },
   { href: "/contracts", label: "Contracts" },
   { href: "/fill", label: "Fill from DDRs" },
   { href: "/import", label: "Import statement" },

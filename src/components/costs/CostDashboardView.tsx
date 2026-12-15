@@ -30,11 +30,13 @@ export function CostDashboardView(props: {
   fxRateUsdNgn: number | null;
   warnPct: number;
   ticketIssues: { errors: number; warnings: number };
+  /** Where the ticket check lives; the demo has its own. */
+  checkHref?: string;
 }) {
   const d = props.dashboard;
   const sectionName = (sid: string | null) => {
     const s = sid ? props.sections.find((x) => x.id === sid) : undefined;
-    return s ? `${formatInches(s.sizeIn)} section` : sid ? "Removed section" : "Whole well";
+    return s ? `${formatInches(s.sizeIn)} section` : sid ? "Removed section" : "No section";
   };
   const flagged = d.byBucket.filter((b) => b.flag !== "ok");
   const used = (share: number | null) => (share === null ? "—" : formatPercent(share));
@@ -55,7 +57,7 @@ export function CostDashboardView(props: {
           ))}
           {props.ticketIssues.errors > 0 && (
             <p>
-              <Link href={`/wells/${props.wellId}/costs/check`} className="font-medium underline">
+              <Link href={props.checkHref ?? `/wells/${props.wellId}/costs/check`} className="font-medium underline">
                 Ticket check: {props.ticketIssues.errors} {props.ticketIssues.errors === 1 ? "problem" : "problems"}
               </Link>{" "}
               to resolve with vendors.
@@ -133,7 +135,10 @@ export function CostDashboardView(props: {
       {d.bySection.length > 0 && (
         <section className="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-sm">
-            <caption className="px-4 py-3 text-left font-semibold">Spend by hole section</caption>
+            <caption className="px-4 py-3 text-left font-semibold">
+              Spend by hole section{" "}
+              <span className="font-normal text-slate-500">({d.sectionBuckets.map((b) => BUCKET_LABELS[b]).join(", ")}, the buckets the AFE splits by section)</span>
+            </caption>
             <thead className="bg-slate-50 text-left text-slate-500">
               <tr>
                 <th className="px-3 py-2 font-medium">Section</th>

@@ -6,48 +6,84 @@ import { CostDashboardView } from "@/components/costs/CostDashboardView";
 import { CostsNav } from "@/components/costs/CostsNav";
 import { canWriteCosts } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
-import { costDashboard } from "@/lib/costs/dashboard";
-import { ticketCheck } from "@/lib/costs/ticketCheck";
-import { formatMoney } from "@/lib/format";
-import { listVendors, loadAfe, loadContracts, loadCostLines } from "@/lib/wells/costs";
+import { costReport } from "@/lib/costs/report";
+import {
+  listVendors,
+  loadAfe,
+  loadContracts,
+  loadCostLines,
+} from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
 
 export const metadata: Metadata = { title: "Costs" };
 
 export default function CostsPage({ params }: PageProps<"/wells/[id]/costs">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading costs…</p>}>
+    <Suspense
+      fallback={<p className="text-sm text-slate-500">Loading costs…</p>}
+    >
       <Costs params={params} />
     </Suspense>
   );
 }
 
-async function Costs({ params }: Pick<PageProps<"/wells/[id]/costs">, "params">) {
+async function Costs({
+  params,
+}: Pick<PageProps<"/wells/[id]/costs">, "params">) {
   const member = await requireMember();
   const { id } = await params;
-  const [well, afe, lines, contracts, vendors] = await Promise.all([loadWell(id), loadAfe(id), loadCostLines(id), loadContracts(id), listVendors()]);
+  const [well, afe, lines, contracts, vendors] = await Promise.all([
+    loadWell(id),
+    loadAfe(id),
+    loadCostLines(id),
+    loadContracts(id),
+    listVendors(),
+  ]);
   if (!well) notFound();
   const canEdit = canWriteCosts(member.role);
-  const dashboard = costDashboard(afe.lines, lines, afe.fxRateUsdNgn, afe.overrunWarnPct);
-  const issues = ticketCheck({ lines, contracts, vendors, reports: well.reports, activities: well.activities, events: well.nptEvents, money: formatMoney });
+  const { dashboard, issues } = costReport({
+    well,
+    afe,
+    vendors,
+    contracts,
+    lines,
+  });
 
   return (
     <>
       <CostsNav wellId={id} wellName={well.well.name} current="" />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Costs</h1>
-        {canEdit && (
-          <Link
-            href={`/wells/${id}/costs/afe`}
-            className={
-              afe.lines.length
-                ? "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50"
-                : "rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700"
-            }
-          >
-            {afe.lines.length ? "Edit AFE" : "Set up the AFE"}
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {(afe.lines.length > 0 || lines.length > 0) && (
+            <>
+              <Link
+                href={`/wells/${id}/costs/report`}
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50"
+              >
+                Cost report
+              </Link>
+              <a
+                href={`/api/v1/wells/${id}/costs/export`}
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50"
+              >
+                Excel
+              </a>
+            </>
+          )}
+          {canEdit && (
+            <Link
+              href={`/wells/${id}/costs/afe`}
+              className={
+                afe.lines.length
+                  ? "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50"
+                  : "rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700"
+              }
+            >
+              {afe.lines.length ? "Edit AFE" : "Set up the AFE"}
+            </Link>
+          )}
+        </div>
       </div>
 
       {afe.lines.length === 0 && lines.length === 0 ? (
