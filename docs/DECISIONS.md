@@ -134,3 +134,12 @@ rig and service costs without typing them twice.
   day's report supports under the Fill from DDRs rules. A day both filled from the DDR and
   charged on the vendor's ticket is flagged as counted twice; the ticket wins, and Fill from
   DDRs no longer fills days the vendor's ticket already charges.
+- **Section spend** is compared only within the buckets the AFE splits by section: rig lines
+  filled from DDRs carry a section too, but have no section budget to measure against.
+- **The cash plan** puts paid costs in the month of the cost (there is no payment date yet) and
+  unpaid ones 30 days after it. The forecast runs day-rate contracts from the last report to the
+  lookahead's projected finish; estimated final cost is spend plus that forecast. Other future
+  costs count once entered as committed lines.
+- **One `costReport`** (`src/lib/costs/report.ts`) feeds the screens, the Excel export and the
+  printable report, so they always agree. The public demo has costs too (`/demo/costs`), from
+  `demoCosts()`, which `pnpm db:seed` also loads.
