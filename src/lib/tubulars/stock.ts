@@ -141,13 +141,14 @@ export function stockAt(
 }
 
 /** API 5CT length ranges, in feet. */
-const RANGE_FT: Partial<Record<ItemType, Record<PipeRange, [number, number]>>> =
-  {
-    casing: { R1: [16, 25], R2: [25, 34], R3: [34, 48] },
-    tubing: { R1: [20, 24], R2: [28, 32], R3: [38, 42] },
-  };
+export const RANGE_FT: Partial<
+  Record<ItemType, Record<PipeRange, [number, number]>>
+> = {
+  casing: { R1: [16, 25], R2: [25, 34], R3: [34, 48] },
+  tubing: { R1: [20, 24], R2: [28, 32], R3: [38, 42] },
+};
 /** Allowance either side of the range for measuring and thread loss. */
-const RANGE_SLACK_FT = 1;
+export const RANGE_SLACK_FT = 1;
 
 /** Joints of pipe, pieces of anything else: 12 joints, 2 pieces; short: 12 jts, 2 pcs. */
 export function countOf(type: ItemType, n: number, short = false): string {

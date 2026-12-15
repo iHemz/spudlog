@@ -440,3 +440,63 @@ export async function importStock(
   revalidatePath("/tubulars", "layout");
   return { errors: [], count: plan.rows.length };
 }
+
+/** Marks a saved tally as run: its pieces come off the well's stock. */
+export async function runTally(input: {
+  id: string;
+  runOn: string;
+}): Promise<Result> {
+  const member = await tubularsWriter();
+  if (isResult(member)) return member;
+  const parsed = z
+    .object({ id: z.uuid(), runOn: z.iso.date() })
+    .safeParse(input);
+  if (!parsed.success)
+    return { errors: ["Choose the date the string was run."] };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("run_tally", {
+    tally_id: parsed.data.id,
+    run_on: parsed.data.runOn,
+  });
+  if (error)
+    return {
+      errors: [
+        error.code === "P0001"
+          ? error.message
+          : `Could not mark it as run: ${error.message}`,
+      ],
+    };
+  revalidatePath("/tubulars", "layout");
+  return { errors: [] };
+}
+
+/** Puts a run tally back to draft, and its pipe back on the well's stock. */
+export async function reopenTally(id: string): Promise<Result> {
+  const member = await tubularsWriter();
+  if (isResult(member)) return member;
+  if (!z.uuid().safeParse(id).success) return { errors: ["Tally not found."] };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("reopen_tally", { tally_id: id });
+  if (error) return { errors: [`Could not reopen it: ${error.message}`] };
+  revalidatePath("/tubulars", "layout");
+  return { errors: [] };
+}
+
+/** Deletes a draft tally. A run tally must be reopened first, so stock is never left short. */
+export async function deleteTally(id: string): Promise<Result> {
+  const member = await tubularsWriter();
+  if (isResult(member)) return member;
+  if (!z.uuid().safeParse(id).success) return { errors: ["Tally not found."] };
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("tallies")
+    .delete()
+    .eq("id", id)
+    .eq("status", "draft")
+    .select("id");
+  if (error) return { errors: [`Could not delete it: ${error.message}`] };
+  if (!data?.length)
+    return { errors: ["Only a draft tally can be deleted: reopen it first."] };
+  revalidatePath("/tubulars", "layout");
+  return { errors: [] };
+}

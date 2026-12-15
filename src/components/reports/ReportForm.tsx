@@ -20,7 +20,7 @@ import {
   type NptCategory,
   type Well,
 } from "@/lib/drilling/types";
-import type { OutboxEntry } from "@/lib/offline/outbox";
+import { isReport, type ReportEntry } from "@/lib/offline/outbox";
 import { listOutbox, putInOutbox, syncOutbox } from "@/lib/offline/outboxStore";
 import { formatFt, formatNumber } from "@/lib/format";
 
@@ -72,7 +72,7 @@ export function ReportForm(props: {
   const [lines, setLines] = useState<Row[]>(() => rowsOf(initial));
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
-  const [unsent, setUnsent] = useState<OutboxEntry | null>(null);
+  const [unsent, setUnsent] = useState<ReportEntry | null>(null);
   const [pending, startTransition] = useTransition();
 
   // What this device holds for the well: an unsent copy of this report, and
@@ -80,7 +80,7 @@ export function ReportForm(props: {
   useEffect(() => {
     listOutbox()
       .then((all) => {
-        const mine = all.filter((e) => e.userId === props.userId && e.wellId === well.id);
+        const mine = all.filter(isReport).filter((e) => e.userId === props.userId && e.wellId === well.id);
         setUnsent(mine.find((e) => e.id === initial.id || e.report.reportDate === initial.reportDate) ?? null);
         const waiting = mine.filter((e) => e.state === "pending" && e.id !== initial.id);
         setDeviceReports(waiting.map((e) => asDailyReport(e.report, well.id)));
@@ -97,7 +97,7 @@ export function ReportForm(props: {
   const deviceIds = new Set(deviceReports.map((r) => r.id));
   const reports = [...props.reports.filter((r) => !deviceIds.has(r.id)), ...deviceReports];
 
-  function restore(entry: OutboxEntry) {
+  function restore(entry: ReportEntry) {
     setReportId(entry.id);
     setHead(headOf(entry.report));
     setLines(rowsOf(entry.report));

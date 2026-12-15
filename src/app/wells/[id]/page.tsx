@@ -38,6 +38,9 @@ async function Well({ params }: { params: PageProps<"/wells/[id]">["params"] }) 
         <Link href={`/wells/${id}/costs`} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
           Costs
         </Link>
+        <Link href={`/wells/${id}/tallies`} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+          Tallies
+        </Link>
         {canWrite && (
           <Link href={`/wells/${id}/report`} className="rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
             + New daily report
