@@ -93,3 +93,42 @@ test("a page saved in advance, never opened, works offline", async ({ page, cont
     await expect(page.locator("p", { hasText: "from 6,100 ft" })).toContainText(/^600 ft/, { timeout: 1000 });
   }).toPass({ timeout: 10_000 });
 });
+
+// iPhone Safari shows an error, instead of a full page load, when a link's
+// background fetch fails. So offline, links never make that fetch.
+test("offline, a link loads the page in full and fetches nothing in the background", async ({ page, context }) => {
+  await page.goto("/dev/links");
+  await controlled(page);
+  await page.goto("/dev/report-form");
+  await page.goto("/dev/links");
+  await controlled(page);
+
+  const background: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).searchParams.has("_rsc") || r.headers()["rsc"]) background.push(r.url());
+  });
+  await context.setOffline(true);
+  await page.getByRole("link", { name: "Report form" }).click();
+  await expect(page.getByLabel("Depth at 06:00 (ft)")).toBeVisible();
+  expect(background).toEqual([]);
+});
+
+test("after a lost connection, the crash screen reloads the page once by itself", async ({ page, context }) => {
+  await page.goto("/dev/crash");
+  await controlled(page);
+  await page.reload(); // now saved by the service worker
+  await context.setOffline(true);
+
+  let loads = 0;
+  page.on("load", () => loads++);
+  await page.getByRole("button", { name: "Lose the connection" }).click();
+  // The saved copy is back with no tap on "Try again".
+  await expect(page.getByRole("button", { name: "Lose the connection" })).toBeVisible();
+  expect(loads).toBe(1);
+
+  // A second crash right away stays on the screen: no reload loop.
+  await page.getByRole("button", { name: "Lose the connection" }).click();
+  await expect(page.getByRole("heading", { name: "No connection" })).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(loads).toBe(1);
+});

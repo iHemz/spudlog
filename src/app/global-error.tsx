@@ -1,6 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import "./globals.css";
+
+/** A lost connection, as browsers word it (Chrome, Safari, Firefox) or a script that didn't load. */
+const NETWORK = /failed to fetch|load failed|networkerror|network request|chunk|loading .*failed|internet/i;
+const RELOADED_AT = "spudlog:auto-reload";
 
 /**
  * Last resort when the app itself fails, which on a rig is nearly always a
@@ -9,6 +14,17 @@ import "./globals.css";
  */
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   const offline = typeof navigator !== "undefined" && !navigator.onLine;
+
+  // A lost connection: load the page in full once, by itself, so the saved
+  // copy opens without a tap. Not twice in a row, so it can never loop.
+  useEffect(() => {
+    if (navigator.onLine && !NETWORK.test(`${error.name} ${error.message}`)) return;
+    const last = Number(sessionStorage.getItem(RELOADED_AT) ?? 0);
+    if (Date.now() - last < 15_000) return;
+    sessionStorage.setItem(RELOADED_AT, String(Date.now()));
+    window.location.reload();
+  }, [error]);
+
   return (
     <html lang="en" className="h-full antialiased">
       <body className="flex min-h-full flex-col items-center justify-center bg-slate-50 px-4 text-slate-900">
