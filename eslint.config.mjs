@@ -10,6 +10,10 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    // Playwright output (traces hold minified page scripts).
+    "e2e/.output/**",
+    "test-results/**",
+    "playwright-report/**",
     "build/**",
     "next-env.d.ts",
   ]),
