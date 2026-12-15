@@ -17,11 +17,11 @@ import {
 } from "@/lib/costs/afe";
 import type { HoleSection } from "@/lib/drilling/types";
 import { formatInches, formatMoney } from "@/lib/format";
+import { inputClass } from "./styles";
 
 type Row = { key: number; bucket: CostBucket; sectionId: string; amount: string; currency: Currency };
 
-const input =
-  "block w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-base focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200";
+const input = inputClass;
 
 let nextKey = 1;
 const toRow = (l: AfeLine): Row => ({
