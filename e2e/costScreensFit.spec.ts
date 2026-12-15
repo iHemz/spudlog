@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Every cost screen fits the screen width: wide tables scroll inside their own box.
-const PAGES = ["/demo/costs", "/demo/costs/report", "/dev/costs", "/dev/cost-dashboard", "/dev/afe", "/demo/reports/2026-12-14", "/dev/tubulars"];
+const PAGES = ["/demo/costs", "/demo/costs/report", "/dev/costs", "/dev/cost-dashboard", "/dev/afe", "/demo/reports/2026-12-14", "/dev/tubulars", "/dev/tubulars/stock"];
 
 for (const path of PAGES) {
   test(`${path} fits the screen`, async ({ page }) => {

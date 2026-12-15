@@ -81,7 +81,7 @@ Wednesday 6 January 2027.
 | Day | Work |
 | --- | --- |
 | 1 · Wed 23 Dec | ✅ Six tables and RLS, Materials role, item catalogue with standard names, data checks and the cleanup list. Migration `20261221000000_tubulars.sql` |
-| 2 · Thu 24 Dec | Locations, movements and the stock view, CSV import of a stock sheet |
+| 2 · Thu 24 Dec | ✅ Stock view with low and below-zero flags, movements (receipt, transfer, return, reject, correction) checked as typed, yards and vendors, stock sheet import with preview. No migration |
 | 3 · Mon 28 Dec | Tally builder: add, reorder and measure joints, cumulative depth, shoe and collar placement, offline queue |
 | 4 · Tue 29 Dec | Space-out check and pup suggestion, with tests for the depth maths |
 | 5 · Mon 4 Jan | Well needs vs stock, shortage list, Excel and printable exports, demo data |
