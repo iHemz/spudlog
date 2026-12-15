@@ -16,6 +16,7 @@ import {
   formatInches,
   formatNumber,
   formatPercent,
+  planStatus,
 } from "@/lib/format";
 import { PlanVsActualChart } from "./PlanVsActualChart";
 
@@ -56,9 +57,7 @@ export function WellDashboard({
           of {formatFt(well.plannedTdFt)} planned TD
         </Stat>
         <Stat label="Day" value={`${la.daysElapsed} of ${la.plannedTotalDays}`}>
-          {behind > 0
-            ? `${formatNumber(behind)} days behind plan`
-            : `${formatNumber(-behind)} days ahead of plan`}
+          {planStatus(behind).text === "on plan" ? "on plan" : `${planStatus(behind).text} of plan`}
         </Stat>
         <Stat label="Projected finish" value={formatDate(la.projectedFinishDate)}>
           {la.basis === "actual"

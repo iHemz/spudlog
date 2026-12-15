@@ -107,7 +107,10 @@ export function OfflineReadiness({ urls }: { urls: string[] }) {
     ["Saved scripts and styles", String(facts.scriptsSaved)],
     ["Wells' pages saved", `${facts.saved} of ${total}`],
     ["Cookies allowed", facts.cookies ? "yes" : "no"],
-    ["Storage kept by the browser", facts.persisted],
+    [
+      "Storage kept by the browser",
+      facts.persisted === "no" && !facts.homeScreen ? "no: add Spudlog to the home screen to keep it" : facts.persisted,
+    ],
     ["Opened from the home screen", facts.homeScreen ? "yes" : "no"],
   ];
 

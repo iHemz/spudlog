@@ -5,7 +5,7 @@ import { OfflineReadiness } from "@/components/app/OfflineReadiness";
 import { WarmPages } from "@/components/app/WarmPages";
 import { requireMember } from "@/lib/auth/session";
 import { lookahead } from "@/lib/drilling/calc";
-import { formatDate, formatFt, formatNumber } from "@/lib/format";
+import { formatDate, formatFt, formatNumber, planStatus } from "@/lib/format";
 import { listWells, type WellListItem } from "@/lib/wells/queries";
 
 export const metadata: Metadata = { title: "Wells" };
@@ -90,10 +90,8 @@ function WellRow({ item }: { item: WellListItem }) {
             <>
               {formatFt(la.currentDepthFt)} of {formatFt(well.plannedTdFt)} · day {la.daysElapsed} of{" "}
               {la.plannedTotalDays} ·{" "}
-              <span className={la.daysBehindPlan > 0 ? "text-red-700" : "text-emerald-700"}>
-                {la.daysBehindPlan > 0
-                  ? `${formatNumber(la.daysBehindPlan)} days behind`
-                  : `${formatNumber(-la.daysBehindPlan)} days ahead`}
+              <span className={planStatus(la.daysBehindPlan).behind ? "text-red-700" : "text-emerald-700"}>
+                {planStatus(la.daysBehindPlan).text}
               </span>{" "}
               · last report {formatDate(latest)}
             </>

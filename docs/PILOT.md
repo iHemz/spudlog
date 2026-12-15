@@ -23,13 +23,18 @@ days in. Click any report date in the table to see the printed DDR.
 
 ## 3. Daily, at the wellsite (under 10 minutes)
 
-1. Open Spudlog on the phone once with signal and visit **Wells**. Add it to the home screen.
-   Wait for the line under the wells to read **✓ Ready offline**; from then on it opens with no
-   signal. If it shows **!**, tap it for the reason (a private tab, for example).
-2. **+ New daily report**: the date, section, mud weight and BHA are filled in from yesterday.
+1. **Add Spudlog to the home screen** and open it from there from now on. On an iPhone: Safari
+   → Share → **Add to Home Screen**; on Android: Chrome → ⋮ → **Add to Home screen**. This
+   matters: Safari can clear a website's stored data after about a week without use, and a
+   home-screen app keeps it, including reports still waiting to send. On an iPhone the
+   home-screen app has its own storage, so sign in once more inside it.
+2. With signal, open **Wells** and wait for the line under the wells to read
+   **✓ Ready offline**. From then on it opens with no signal. If it shows **!**, tap it for
+   the reason (a private tab, for example).
+3. **+ New daily report**: the date, section, mud weight and BHA are filled in from yesterday.
    Enter the 06:00 depth and the activity lines; the badge turns green at 24 h. Mark NPT lines
    with their cause and vendor.
-3. **Save report**. With no signal it says *Saved on this device*; the badge in the header shows
+4. **Save report**. With no signal it says *Saved on this device*; the badge in the header shows
    it waiting and sends it when the signal returns. Nothing is lost if the phone is closed.
 
 ## 4. Office
