@@ -48,3 +48,4 @@ Cost and AFE tracking; OCTG inventory and tallies; directional surveys; live rig
 - What must a DDR export look like for the client or regulator?
 - Can he share a blank or anonymised DDR and NPT sheet to model the import on?
 - Would he test v1 on a real well's numbers, with names removed?
+- What does his team use today for DDRs and NPT: Excel, OpenWells, DrillOps (IDS), WellView, something else? That decides whether Spudlog replaces it or sits beside it.

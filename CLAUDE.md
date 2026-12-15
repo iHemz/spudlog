@@ -22,6 +22,7 @@ Read docs/ARCHITECTURE.md and docs/DECISIONS.md before changing structure.
 `e2e/` runs against a production build. Signed-in components are tested on `/dev/*` playground
 pages over the demo well, which exist only when `SPUDLOG_PLAYGROUND=1` (set by the Playwright
 web server), so they 404 on the live site. Stub `/api/v1/sync/reports` with `page.route`.
+Service workers are blocked except in `offlineNavigation.spec.ts`, which tests the real one.
 
 ## Naming
 
