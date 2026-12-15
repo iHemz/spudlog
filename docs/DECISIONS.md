@@ -143,3 +143,26 @@ rig and service costs without typing them twice.
 - **One `costReport`** (`src/lib/costs/report.ts`) feeds the screens, the Excel export and the
   printable report, so they always agree. The public demo has costs too (`/demo/costs`), from
   `demoCosts()`, which `pnpm db:seed` also loads.
+
+## ADR-010: Tubulars in the same app, with a Materials role and warn-don't-block checks
+
+The OCTG and tally manager lives inside Spudlog for the same reason as costs (ADR-009): tallies
+belong to wells and hole sections, and the same people log in.
+
+- **Roles.** A new `materials` role keeps the catalogue, moves stock and builds tallies, and only
+  reads drilling data and costs. Admins and engineers can do the same; cost users and viewers
+  read. RLS enforces it with `can_write_tubulars()`.
+- **One name per item.** The app builds `standard_name` from the fields
+  (`9-5/8" 47 lb/ft L80 BTC casing, R3`), spelling grades and API connections one way, and a
+  case- and space-insensitive unique index refuses a second copy. An item with only a
+  description is the free-text fallback.
+- **Checks warn; only duplicates block.** A grade API 5CT doesn't list, a size that isn't an API
+  size, or a weight that implies an impossible wall is saved with a warning and listed for
+  cleanup, so a wrong check never stops entry. The weight check solves the wall from
+  `w = 10.69 (D − t) t` and flags pipe thinner than 70 diameters per wall (the thinnest API
+  casing is about 46), or thicker than a quarter of the diameter. It doesn't compare with a list
+  of API weights: published tables disagree, and operators run non-API weights.
+- **Stock is computed.** Movements (receipt, transfer, return, reject, correction, run) are the
+  record; stock at a location is their sum (ADR-004). A correction needs a reason, and a tally
+  marked run records its own movement out of the well's stock.
+- **Tests.** The scope says Jest; the project uses Vitest (ADR-006), with the same assertions.
