@@ -67,7 +67,7 @@ Scope: the "AFE Cost Tracker: Scope" doc. Decisions: ADR-009.
 | 3 · Fri 18 Dec | ✅ "Fill from DDRs": operating time at the day rate, NPT at standby, the vendor's own NPT at zero; safe to re-run. Migration `20261220000000_cost_quantity_precision.sql` |
 | 4 · Sat 19 Dec | ✅ Cost dashboard (spend vs AFE by bucket and section, flags, spend to date), ticket check against contracts and DDRs |
 | 5 · Mon 21 Dec | ✅ Cash plan and estimated final cost, Excel export, printable cost report, demo costs (`/demo/costs`, `pnpm db:seed`) |
-| 6 · Tue 22 Dec | Playwright tests of cost entry, mobile check, deploy, send to Victor |
+| 6 · Tue 22 Dec | ✅ Phone check of every cost screen (and fixes), pilot guide, deploy; note to Victor drafted |
 
 Questions for Victor on costs: which buckets his AFE uses and whether they split by section;
 NGN, USD or both and how the rate is set; how standby and NPT days are charged, and whether a vendor's own breakdown is zero rate (and after how many hours); when a cost

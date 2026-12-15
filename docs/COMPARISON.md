@@ -23,7 +23,7 @@ All are sold as enterprise licences with configuration and training; prices are 
 | --- | --- | --- |
 | DDR, activity lines, NPT by cause and vendor | Yes, in far more detail | Yes, the essentials |
 | Planned vs actual depth, projected finish | Yes | Yes |
-| Cost / AFE tracking | Yes | No (next scope) |
+| Cost / AFE tracking | Yes | Yes: AFE, contracts, costs from DDRs, ticket check, cash plan |
 | Casing, cementing, mud, BHA components, bit records | Detailed forms for each | BHA as text; mud weight and losses |
 | HSE, incidents, personnel on board | Yes | No |
 | Well design integration (EDM, Compass, WellPlan), WITSML rig data | Yes | No |

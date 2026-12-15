@@ -20,7 +20,7 @@ test("the cost dashboard shows spend against the AFE with flags", async ({ page 
   // The chart's numbers are in a table too.
   await d.getByText("The numbers, by day").click();
   await expect(d.getByRole("row").filter({ hasText: "5 Dec 2026" })).toContainText("₦113,900,000");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
 test("the ticket check finds wrong rates, unsupported days and double counting", async ({ page }) => {

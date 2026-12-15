@@ -43,7 +43,7 @@ test("a vendor statement is checked against the contract before saving", async (
   await expect(checked.getByRole("alert")).toContainText('Row 4: the contract has no "crane" rate.');
   await expect(checked.getByRole("button", { name: "Save 1 line" })).toBeEnabled();
   // Nothing pushes the page wider than the screen (the table scrolls inside its box).
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
 test("a contract needs a rate and sane dates", async ({ page }) => {

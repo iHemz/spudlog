@@ -6,7 +6,8 @@ minutes to set up, and nothing needs installing.
 ## 1. Look first (2 minutes)
 
 [spudlog.williamsab.dev/demo](https://spudlog.williamsab.dev/demo) is a fictional land well, 14
-days in. Click any report date in the table to see the printed DDR.
+days in. Click any report date in the table to see the printed DDR. Its costs are at
+[/demo/costs](https://spudlog.williamsab.dev/demo/costs).
 
 ## 2. Set up (15 minutes, office, with signal)
 
@@ -44,6 +45,27 @@ days in. Click any report date in the table to see the printed DDR.
 - **All reports**: each day's footage, ROP, NPT and hours; print any day as a DDR.
 - **Download Excel**: summary, daily reports, activities, NPT, ROP by section, plan vs actual.
 
+## 5. Costs (the cost controller, or the engineer)
+
+Invite the cost controller with the **cost** role: they edit costs and read the drilling data.
+Admins and engineers can edit costs too. On a well, open **Costs**.
+
+1. **Set up the AFE**: the approved budget by bucket (rig, mud, cement…), split by hole section
+   where your AFE does, in naira or dollars. Paste it from Excel. Enter the exchange rate if any
+   line is in dollars, and the warning level (90% by default).
+2. **Contracts**: add each vendor once, then their rates on this well: day rate, standby rate,
+   and named unit rates such as "rig move".
+3. **Fill from DDRs**: each report day becomes day-rate and standby costs on those contracts.
+   NPT is charged at standby; NPT caused by the contract's own vendor isn't charged. Run it
+   again whenever reports change; invoiced lines are never touched.
+4. **Import statement**: paste or upload a vendor's statement. Each row is checked against the
+   contract before it's saved, and tickets already recorded are skipped. A day on the vendor's
+   ticket replaces the DDR estimate for that day.
+5. **Ticket check**: wrong rates, days outside the contract, duplicates, and charges the daily
+   report doesn't support, such as a full day billed when the rig was down on its own fault.
+6. **Overview** and **Cash plan**: spend against the AFE with flags, the estimated final cost,
+   and cash out by month. **Cost report** prints it; **Excel** downloads it.
+
 ## Limits during the pilot
 
 - Depth is in **feet**, the report day runs **06:00 to 06:00**, and activity codes and NPT causes
@@ -54,6 +76,8 @@ days in. Click any report date in the table to see the printed DDR.
   going; the reports themselves stay private to your company.
 - It runs on free hosting: the data lives in a Supabase database in London, and the app on
   Vercel. Use the real numbers but feel free to rename the well, the field and the vendors.
+- Costs: the buckets are a fixed list, there is one exchange rate per well, unpaid costs are
+  assumed due 30 days after the cost, and there are no invoice approvals or AFE supplements yet.
 
 ## What I'd like to learn
 
@@ -62,3 +86,8 @@ days in. Click any report date in the table to see the printed DDR.
 - What must the DDR export look like for your client or the regulator?
 - Could you share a blank or anonymised DDR and NPT sheet, so imports match yours?
 - Where did the form slow you down at the wellsite?
+- Which cost buckets does your AFE use, and does it split them by hole section?
+- How are standby and NPT charged in your rig contract, and is the rig's own breakdown zero rate
+  (after how many hours)?
+- When does a cost count as committed, and what are your payment terms?
+- Could you share a blank or anonymised AFE and cost tracker, so imports match yours?

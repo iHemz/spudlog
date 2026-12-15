@@ -49,8 +49,8 @@ export function TicketCheckView(props: { wellId: string; issues: TicketIssue[]; 
 
   return (
     <div className="space-y-4">
-      <section aria-label="Check summary" className="flex flex-wrap items-end gap-3">
-        <p className="mr-auto font-medium">
+      <section aria-label="Check summary" className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+        <p className="col-span-2 font-medium sm:mr-auto">
           {errors} {errors === 1 ? "problem" : "problems"}, {warnings} {warnings === 1 ? "warning" : "warnings"}
         </p>
         <label className="text-sm">

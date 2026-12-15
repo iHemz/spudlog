@@ -21,7 +21,7 @@ test("the public demo shows the well's costs, cash plan and ticket check", async
   await expect(page.getByRole("listitem").filter({ hasText: "Not supported by the DDR" })).toContainText("4 h was NPT caused by Atlas Rig Services");
   // Read-only: no fix buttons on the demo.
   await expect(page.getByRole("button", { name: "Remove the filled lines" })).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
 test("the demo cost report prints the same numbers", async ({ page }) => {
