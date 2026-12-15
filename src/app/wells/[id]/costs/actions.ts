@@ -8,7 +8,9 @@ import { COST_BUCKETS, CURRENCIES } from "@/lib/costs/afe";
 import { checkContract, type Contract } from "@/lib/costs/contracts";
 import { checkCostLine, COST_STATUSES, type CostLineInput } from "@/lib/costs/costLines";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { toContract } from "@/lib/wells/costs";
+import { fillSummary, planFill } from "@/lib/costs/fillFromDdrs";
+import { listVendors, loadContracts, loadCostLines, toContract } from "@/lib/wells/costs";
+import { loadWell } from "@/lib/wells/queries";
 
 export type Result = { errors: string[]; id?: string; count?: number };
 
@@ -241,4 +243,62 @@ export async function importStatement(input: StatementImport): Promise<Result & 
   }
   done(wellId);
   return { errors: [], count: fresh.length, skipped: lines.length - fresh.length };
+}
+
+// ── Fill from DDRs ──────────────────────────────────────────────────────
+
+const fillSchema = z.object({ wellId: z.uuid(), from: date.nullable(), to: date.nullable() });
+
+/**
+ * Turns the well's daily reports into day-rate and standby cost lines.
+ * Everything is re-read and re-planned here; the screen's preview is only a guide.
+ */
+export async function fillFromDdrs(input: z.input<typeof fillSchema>): Promise<Result & { replaced?: number; removed?: number; locked?: number }> {
+  const member = await costWriter();
+  if (isResult(member)) return member;
+  const parsed = fillSchema.safeParse(input);
+  if (!parsed.success) return { errors: ["Check the dates."] };
+  const { wellId, from, to } = parsed.data;
+  const [well, contracts, vendors, existing] = await Promise.all([loadWell(wellId), loadContracts(wellId), listVendors(), loadCostLines(wellId)]);
+  if (!well) return { errors: ["Well not found."] };
+
+  const plan = planFill({ reports: well.reports, activities: well.activities, events: well.nptEvents, contracts, vendors, existing, from, to });
+  const s = fillSummary(plan);
+  const supabase = await createSupabaseServerClient();
+  // Delete first, then insert: a failed insert leaves a gap that running Fill again restores.
+  if (s.deleteIds.length) {
+    const { error } = await supabase
+      .from("cost_lines")
+      .delete()
+      .in("id", s.deleteIds)
+      .eq("well_id", wellId)
+      .eq("source", "ddr")
+      .eq("status", "committed");
+    if (error) return { errors: [`Could not update the filled costs: ${error.message}`] };
+  }
+  if (s.lines.length) {
+    const { error } = await supabase.from("cost_lines").insert(
+      s.lines.map((l) => ({
+        company_id: member.company.id,
+        well_id: wellId,
+        report_id: l.reportId,
+        vendor_id: l.vendorId,
+        contract_id: l.contractId,
+        cost_date: l.costDate,
+        bucket: l.bucket,
+        section_id: l.sectionId,
+        description: l.description,
+        rate_item: l.rateItem,
+        quantity: l.quantity,
+        rate: l.rate,
+        currency: l.currency,
+        status: "committed",
+        source: "ddr",
+        created_by: member.userId,
+      })),
+    );
+    if (error) return { errors: [`Could not save the filled costs: ${error.message}. Run Fill again to restore them.`] };
+  }
+  done(wellId);
+  return { errors: [], count: s.newDays + s.replaced, replaced: s.replaced, removed: s.removed, locked: s.locked };
 }

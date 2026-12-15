@@ -22,6 +22,8 @@ const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 export const formatFt = (ft: number) => `${number.format(ft)} ft`;
 export const formatHours = (h: number) => `${number.format(h)} h`;
 export const formatNumber = (n: number) => number.format(n);
+/** Quantities such as 0.8333 days, to 4 decimals. */
+export const formatQuantity = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 4 });
 export const formatPercent = (share: number) => `${number.format(share * 100)}%`;
 
 /**

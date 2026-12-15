@@ -384,6 +384,14 @@ describe("cost tracker", () => {
       [companyA, wellA, vendor],
     );
     expect(line.amount).toBe("13500.00");
+    // 20 h of a day: 8 decimals keep it exact to the cent.
+    const [part] = await as<{ amount: string; quantity: string }>(
+      COSTA,
+      `insert into public.cost_lines (company_id, well_id, cost_date, bucket, quantity, rate)
+       values ($1, $2, '2026-12-01', 'rig', 0.83333333, 18000) returning amount, quantity`,
+      [companyA, wellA],
+    );
+    expect(part).toEqual({ amount: "15000.00", quantity: "0.83333333" });
     await expect(
       as(COSTA, "insert into public.cost_lines (company_id, well_id, cost_date, bucket, rate, amount) values ($1, $2, '2026-12-01', 'rig', 1, 99)", [companyA, wellA]),
     ).rejects.toThrow(/non-DEFAULT value into column "amount"/);

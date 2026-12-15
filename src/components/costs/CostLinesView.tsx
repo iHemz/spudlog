@@ -7,7 +7,7 @@ import { BUCKET_LABELS, COST_BUCKETS, CURRENCIES, toNaira, type CostBucket, type
 import { contractCovers, rateItems, type Contract, type Vendor } from "@/lib/costs/contracts";
 import { checkCostLine, COST_STATUSES, lineAmount, lineLabel, STATUS_LABELS, type CostLine, type CostLineInput, type CostStatus } from "@/lib/costs/costLines";
 import type { HoleSection } from "@/lib/drilling/types";
-import { formatDate, formatInches, formatMoney, formatNumber } from "@/lib/format";
+import { formatDate, formatInches, formatMoney, formatNumber, formatQuantity } from "@/lib/format";
 import { inputClass, numberOrNull, primaryButton, secondaryButton } from "./styles";
 
 type Draft = {
@@ -382,7 +382,7 @@ export function CostLinesView(props: {
                     {l.source !== "manual" && <span className="block text-xs text-slate-400">{SOURCE_LABELS[l.source]}</span>}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-right text-slate-600">
-                    {formatNumber(l.quantity)} × {formatMoney(l.rate, l.currency)}
+                    {formatQuantity(l.quantity)} × {formatMoney(l.rate, l.currency)}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-right font-medium">{formatMoney(l.amount, l.currency)}</td>
                   <td className="px-3 py-2">{STATUS_LABELS[l.status]}</td>
