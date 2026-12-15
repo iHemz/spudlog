@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { CostsNav } from "@/components/costs/CostsNav";
 import { canWriteCosts } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { afeSummary, BUCKET_LABELS } from "@/lib/costs/afe";
@@ -33,11 +34,7 @@ async function Costs({ params }: Pick<PageProps<"/wells/[id]/costs">, "params">)
 
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link href={`/wells/${id}`} className="text-slate-500 underline">
-          {well.well.name}
-        </Link>
-      </p>
+      <CostsNav wellId={id} wellName={well.well.name} current="" />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Costs</h1>
         {canEdit && (
@@ -116,7 +113,7 @@ async function Costs({ params }: Pick<PageProps<"/wells/[id]/costs">, "params">)
               </tfoot>
             </table>
           </section>
-          <p className="text-sm text-slate-500">Committed and actual cost against each bucket come next, with the cost lines.</p>
+          <p className="text-sm text-slate-500">Spend against each bucket, with overrun flags, comes with the cost dashboard.</p>
         </div>
       )}
     </>

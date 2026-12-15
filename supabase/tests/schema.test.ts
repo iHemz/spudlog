@@ -419,4 +419,25 @@ describe("cost tracker", () => {
     await as(ALICE, "select public.set_member_role($1, 'cost')", [COSTA]);
     expect(await as(ALICE, "select role from public.profiles where id = $1", [COSTA])).toEqual([{ role: "cost" }]);
   });
+
+  it("keeps a contract's cost lines, unlinked, when the contract is deleted", async () => {
+    const [{ id: contract }] = await as<{ id: string }>(
+      COSTA,
+      `insert into public.contracts (company_id, vendor_id, well_id, bucket, day_rate, unit_rates, currency)
+       values ($1, $2, $3, 'rig', 18000, '{"rig move": 120000}', 'USD') returning id`,
+      [companyA, vendor, wellA],
+    );
+    await as(
+      COSTA,
+      `insert into public.cost_lines (company_id, well_id, vendor_id, contract_id, cost_date, bucket, rate_item, rate, currency, ticket_ref, source)
+       values ($1, $2, $3, $4, '2026-12-03', 'rig', 'rig move', 120000, 'USD', 'ATL-0414', 'import')`,
+      [companyA, wellA, vendor, contract],
+    );
+    await expect(
+      as(COSTA, "insert into public.contracts (company_id, vendor_id, well_id, bucket, unit_rates) values ($1, $2, $3, 'rig', '[]')", [companyA, vendor, wellA]),
+    ).rejects.toThrow(/check constraint/);
+    await as(COSTA, "delete from public.contracts where id = $1", [contract]);
+    const rows = await as<{ contract_id: string | null; vendor_id: string }>(COSTA, "select contract_id, vendor_id from public.cost_lines where ticket_ref = 'ATL-0414'");
+    expect(rows).toEqual([{ contract_id: null, vendor_id: vendor }]);
+  });
 });

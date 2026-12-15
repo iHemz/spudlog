@@ -72,7 +72,8 @@ const COLUMNS = {
 } as const;
 type Column = keyof typeof COLUMNS;
 
-function toIsoDate(raw: string): string | null {
+/** "2026-12-14" or "14/12/2026" (day first) → "2026-12-14"; null for anything else. */
+export function toIsoDate(raw: string): string | null {
   if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
   const m = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (!m) return null;

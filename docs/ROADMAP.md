@@ -63,7 +63,7 @@ Scope: the "AFE Cost Tracker: Scope" doc. Decisions: ADR-009.
 | Day | Work |
 | --- | --- |
 | 1 · Wed 16 Dec | ✅ Cost tables and RLS, Cost role, AFE setup with paste from Excel. Migration `20261219000000_cost_tracker.sql` |
-| 2 · Thu 17 Dec | Vendors and contracts, cost lines form, CSV import of a vendor statement |
+| 2 · Thu 17 Dec | ✅ Vendors and contracts, cost lines with filters and status, vendor statement import checked against the contract |
 | 3 · Fri 18 Dec | "Fill from DDRs" (operating vs NPT/standby time), with tests for the cost calculations |
 | 4 · Sat 19 Dec | Cost dashboard and overrun flags, ticket check |
 | 5 · Mon 21 Dec | Cash plan, Excel export, printable cost report, demo data |
