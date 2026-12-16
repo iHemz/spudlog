@@ -13,7 +13,8 @@ export default function WellPage({ params }: PageProps<"/wells/[id]">) {
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href="/wells" className="text-slate-500 underline">Wells</Link>
+        <Link href="/wells" className="text-slate-500 hover:text-slate-900">Wells</Link>
+        <span aria-hidden="true" className="px-1.5 text-slate-400">/</span>
       </p>
       <Suspense fallback={<p className="text-sm text-slate-500">Loading well…</p>}>
         <Well params={params} />
@@ -32,23 +33,23 @@ async function Well({ params }: { params: PageProps<"/wells/[id]">["params"] }) 
   return (
     <>
       <div className="mb-4 flex flex-wrap justify-end gap-2">
-        <Link href={`/wells/${id}/reports`} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+        <Link href={`/wells/${id}/reports`} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium hover:bg-slate-50">
           All reports
         </Link>
-        <Link href={`/wells/${id}/costs`} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+        <Link href={`/wells/${id}/costs`} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium hover:bg-slate-50">
           Costs
         </Link>
-        <Link href={`/wells/${id}/tallies`} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+        <Link href={`/wells/${id}/tallies`} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium hover:bg-slate-50">
           Tallies
         </Link>
         {canWrite && (
-          <Link href={`/wells/${id}/report`} className="rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
+          <Link href={`/wells/${id}/report`} className="inline-flex min-h-10 items-center rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700">
             + New daily report
           </Link>
         )}
       </div>
       {data.reports.length === 0 && (
-        <p className="mb-4 rounded-md bg-sky-50 px-3 py-2 text-sm text-sky-900">
+        <p className="mb-4 rounded-lg border border-blue-100 bg-blue-50 px-3.5 py-2.5 text-sm text-blue-900">
           No daily reports yet. The chart shows the plan; actual depth appears as reports come in.
         </p>
       )}

@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Daily drilling reports, NPT and planned vs actual depth.",
     start_url: "/wells",
     display: "standalone",
-    background_color: "#f8fafc",
-    theme_color: "#ea580c",
+    background_color: "#f4f5f7",
+    theme_color: "#0e1621",
     icons: [{ src: "/favicon.ico", sizes: "any", type: "image/x-icon" }],
   };
 }
