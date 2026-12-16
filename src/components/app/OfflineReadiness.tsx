@@ -68,7 +68,9 @@ async function gather(urls: string[]): Promise<Facts> {
 function verdict(f: Facts, total: number): { ok: boolean; text: string } {
   if (!f.supported || !f.cacheApi)
     return { ok: false, text: "This browser can't keep Spudlog for offline use. Private tabs and blocked website data stop it." };
-  if (f.error) return { ok: false, text: `The offline helper didn't start: ${f.error}` };
+  // The browser's own wording is in the details below; the summary stays plain.
+  if (f.error)
+    return { ok: false, text: "This browser didn't start the offline helper, so Spudlog won't open here without signal. Open the details for why." };
   if (!f.controlling)
     return { ok: false, text: "The offline helper isn't running on this page yet. Reload once with signal." };
   if (total > 0 && f.saved < total) return { ok: false, text: `Saving wells for offline… ${f.saved} of ${total} pages.` };

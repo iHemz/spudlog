@@ -28,9 +28,15 @@ import { EmptyState } from "@/components/app/EmptyState";
 export function WellDashboard({
   data,
   reportHref,
+  actions,
+  notice,
 }: {
   data: WellData;
   reportHref?: (reportDate: string) => string;
+  /** Links shown beside the well name; under it on phones, so the name comes first. */
+  actions?: ReactNode;
+  /** A callout under the header, such as "no reports yet". */
+  notice?: ReactNode;
 }) {
   const { well, sections, plan, reports, activities, nptEvents } = data;
   const la = lookahead(well, plan, reports);
@@ -55,7 +61,9 @@ export function WellDashboard({
             {well.field} · {well.rig} · spudded {formatDate(well.spudDate)}
           </p>
         </div>
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </header>
+      {notice}
 
       <section className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4" aria-label="Summary">
         <Stat label="Depth at 06:00" value={formatFt(la.currentDepthFt)} meter={depthShare}>
