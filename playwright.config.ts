@@ -13,8 +13,17 @@ export default defineConfig({
   outputDir: "e2e/.output",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? "github" : "list",
+  // One `next start` serves every worker, and the offline specs run a real
+  // service worker that downloads each page's files. Past three browsers at
+  // once the server falls behind and page loads time out, which reads as a
+  // failure in tests that are fine. With three, a full run takes about 5 minutes.
+  workers: process.env.CI ? 2 : 3,
+  // Room for a slow page under load; a real hang still fails.
+  timeout: 45_000,
+  expect: { timeout: 10_000 },
+  // A test that passes on its retry is reported as flaky, not hidden.
+  retries: 1,
+  reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
     // The service worker would cache pages between tests; the outbox is what's under test.
