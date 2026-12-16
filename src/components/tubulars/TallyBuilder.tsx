@@ -1004,6 +1004,24 @@ export function TallyBuilder(props: {
         </section>
       )}
 
+      {props.initial?.id === id && (
+        <p className="flex flex-wrap gap-3 text-sm">
+          <a
+            href={`/wells/${props.well.id}/tally/print?id=${id}`}
+            className="text-orange-700 underline"
+          >
+            Printable tally sheet
+          </a>
+          <a
+            href={`/api/v1/wells/${props.well.id}/tallies/${id}/export`}
+            className="text-orange-700 underline"
+          >
+            Excel
+          </a>
+          {dirty && <span className="text-slate-500">(as last saved)</span>}
+        </p>
+      )}
+
       {notice && (
         <p
           role="status"

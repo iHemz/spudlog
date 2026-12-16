@@ -500,3 +500,46 @@ export async function deleteTally(id: string): Promise<Result> {
   revalidatePath("/tubulars", "layout");
   return { errors: [] };
 }
+
+const needSchema = z.object({
+  wellId: z.uuid(),
+  sectionId: z.uuid().nullable(),
+  itemId: z.uuid(),
+  jointsNeeded: z.number().int("Enter whole joints.").positive("Enter the joints needed.").max(5000),
+});
+
+/** Sets the joints a well (or one of its sections) needs of an item, replacing any figure already there. */
+export async function saveNeed(input: z.input<typeof needSchema>): Promise<Result> {
+  const member = await tubularsWriter();
+  if (isResult(member)) return member;
+  const parsed = needSchema.safeParse(input);
+  if (!parsed.success) return { errors: [...new Set(parsed.error.issues.map((i) => i.message))] };
+  const n = parsed.data;
+  const supabase = await createSupabaseServerClient();
+  let query = supabase.from("string_needs").select("id").eq("well_id", n.wellId).eq("item_id", n.itemId);
+  query = n.sectionId ? query.eq("section_id", n.sectionId) : query.is("section_id", null);
+  const { data: existing } = await query.maybeSingle();
+  const { error } = existing
+    ? await supabase.from("string_needs").update({ joints_needed: n.jointsNeeded }).eq("id", existing.id)
+    : await supabase.from("string_needs").insert({
+        company_id: member.company.id,
+        well_id: n.wellId,
+        section_id: n.sectionId,
+        item_id: n.itemId,
+        joints_needed: n.jointsNeeded,
+      });
+  if (error) return { errors: [`Could not save the need: ${error.message}`] };
+  revalidatePath("/tubulars", "layout");
+  return { errors: [], id: existing ? String(existing.id) : undefined };
+}
+
+export async function deleteNeed(id: string): Promise<Result> {
+  const member = await tubularsWriter();
+  if (isResult(member)) return member;
+  if (!z.uuid().safeParse(id).success) return { errors: ["Need not found."] };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from("string_needs").delete().eq("id", id);
+  if (error) return { errors: [`Could not delete it: ${error.message}`] };
+  revalidatePath("/tubulars", "layout");
+  return { errors: [] };
+}
