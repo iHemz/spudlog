@@ -186,3 +186,9 @@ belong to wells and hole sections, and the same people log in.
 - **Running a tally** is online only and atomic (`run_tally`): one `run` movement per item
   takes its pieces off the well's stock, and the tally locks. Reopening deletes those
   movements. Every joint and pup needs an item first, so stock is never silently wrong.
+- **Space-out** is planned, never done silently. The shoe may land up to a tolerance above
+  its target (2 ft by default, set on the screen), never below it. Pups must match the main
+  joints' size and connection; the well's own pups come first, then API 5CT lengths (2 to
+  20 ft) to order. A string that's too long leaves up to two joints on the rack, never from
+  the shoe track. Applied pups go in at their nominal length, just below the top joint, with
+  a note to measure them.

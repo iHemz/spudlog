@@ -18,6 +18,12 @@ import {
 } from "@/lib/offline/outboxStore";
 import { formatDate } from "@/lib/format";
 import type { Item } from "@/lib/tubulars/items";
+import {
+  applySpaceOut,
+  DEFAULT_TOLERANCE_FT,
+  planSpaceOut,
+  type SpaceOutPlan,
+} from "@/lib/tubulars/spaceOut";
 import { plural, type StockLevel } from "@/lib/tubulars/stock";
 import {
   checkTally,
@@ -105,6 +111,31 @@ function nextAdd(
   };
 }
 
+/** A plan's pups grouped by where they come from: "From Demo-7: 10 ft pup". */
+function pupGroups(plan: SpaceOutPlan, wellName: string) {
+  const groups = [
+    { where: `From ${wellName}`, pups: plan.add.filter((p) => p.atWell) },
+    { where: "To order", pups: plan.add.filter((p) => !p.atWell && p.itemId) },
+    {
+      where: "To order (not in the catalogue)",
+      pups: plan.add.filter((p) => !p.atWell && !p.itemId),
+    },
+  ];
+  return groups
+    .filter((g) => g.pups.length)
+    .map((g) => {
+      const lengths = g.pups.map((p) => `${p.lengthFt} ft`);
+      const list =
+        lengths.length > 1
+          ? `${lengths.slice(0, -1).join(", ")} and ${lengths.at(-1)}`
+          : lengths[0];
+      return {
+        where: g.where,
+        what: `${list} ${g.pups.length > 1 ? "pups" : "pup"}`,
+      };
+    });
+}
+
 /**
  * The running tally for one string: measure each joint on the rack, in the
  * order it goes in the hole, and watch the depths build up from the shoe.
@@ -137,6 +168,7 @@ export function TallyBuilder(props: {
   const [serverErrors, setServerErrors] = useState<string[]>([]);
   const [pending, start] = useTransition();
   const [runOn, setRunOn] = useState(today);
+  const [tolerance, setTolerance] = useState(String(DEFAULT_TOLERANCE_FT));
   const [add, setAdd] = useState(() => nextAdd([], props.items));
   const lengthRef = useRef<HTMLInputElement>(null);
 
@@ -417,6 +449,27 @@ export function TallyBuilder(props: {
   if (id === null)
     return <p className="text-sm text-slate-500">Loading the tally…</p>;
 
+  const toleranceFt = num(tolerance);
+  const spaceOut = planSpaceOut(input, {
+    items: props.items,
+    wellStock: props.wellStock,
+    toleranceFt:
+      toleranceFt !== null && toleranceFt >= 0
+        ? toleranceFt
+        : DEFAULT_TOLERANCE_FT,
+  });
+  function applyPlan(plan: SpaceOutPlan) {
+    change();
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const next = applySpaceOut(input.lines, plan, newId).map(
+      (l) => byId.get(l.id) ?? { ...l, length: String(l.lengthFt) },
+    );
+    setRows(next);
+    setNotice({
+      ok: true,
+      text: `Spaced out${plan.add.length ? `: ${plural(plan.add.length, "pup")} added below the top joint` : ""}${plan.remove.length ? `, ${plan.remove.map((r) => r.label).join(" and ")} left out` : ""}. Measure the pups and enter their real lengths.`,
+    });
+  }
   const usage = runUsage(input);
   const blockers = runBlockers(input, { errors, warnings: check.warnings });
   const field = (
@@ -772,6 +825,107 @@ export function TallyBuilder(props: {
               Add
             </button>
           </form>
+        )}
+      </section>
+
+      <section
+        aria-label="Space-out"
+        className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h2 className="font-semibold">Space-out</h2>
+          <label className="flex items-center gap-2">
+            <span className="text-slate-600">Shoe may land up to</span>
+            <input
+              value={tolerance}
+              onChange={(e) => setTolerance(e.target.value)}
+              inputMode="decimal"
+              aria-label="Space-out tolerance (ft)"
+              className="w-16 rounded border border-slate-300 px-2 py-1 text-right"
+            />
+            <span className="text-slate-600">ft above target</span>
+          </label>
+        </div>
+        {spaceOut.leftFt === null ? (
+          <p className="text-slate-500">
+            Set the shoe and hanger depths to space out the string.
+          </p>
+        ) : spaceOut.spacedOut ? (
+          <p className="rounded-md bg-green-50 px-3 py-2 text-green-800">
+            Spaced out: the shoe lands {ft2(spaceOut.leftFt)} above its target,
+            at {ft2(input.targetShoeFt! - spaceOut.leftFt)}.
+          </p>
+        ) : (
+          <>
+            <p>
+              The string is {ft2(Math.abs(spaceOut.leftFt))}{" "}
+              {spaceOut.leftFt > 0
+                ? "short of the hanger"
+                : "too long for the hanger"}
+              .{spaceOut.plans.length > 0 && " Ways to land it:"}
+            </p>
+            {spaceOut.plans.length === 0 ? (
+              <p className="text-amber-800">
+                No set of pups closes the gap
+                {spaceOut.leftFt > 0
+                  ? `: the shoe lands ${ft2(spaceOut.leftFt)} above its target as it is.`
+                  : "."}
+              </p>
+            ) : (
+              <ol className="space-y-2">
+                {spaceOut.plans.map((plan, i) => (
+                  <li
+                    key={i}
+                    className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-slate-100 p-2"
+                    aria-label={`Space-out option ${i + 1}`}
+                  >
+                    <div className="min-w-0">
+                      {pupGroups(plan, props.well.name).map((g) => (
+                        <p key={g.where}>
+                          <span className="text-slate-500">{g.where}:</span>{" "}
+                          {g.what}
+                        </p>
+                      ))}
+                      {plan.remove.length > 0 && (
+                        <p>
+                          Leave out{" "}
+                          {plan.remove
+                            .map((r) => `${r.label} (${ft2(r.lengthFt)})`)
+                            .join(" and ")}
+                        </p>
+                      )}
+                      <p
+                        className={
+                          plan.withinTolerance
+                            ? "text-slate-500"
+                            : "text-amber-800"
+                        }
+                      >
+                        Shoe at {ft2(plan.shoeFt)}, {ft2(plan.leftFt)} above
+                        target
+                        {!plan.withinTolerance && ": outside the tolerance"}.
+                      </p>
+                    </div>
+                    {editable && (
+                      <button
+                        type="button"
+                        className={secondaryButton}
+                        onClick={() => applyPlan(plan)}
+                      >
+                        Apply
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+            {!spaceOut.mainItemId && (
+              <p className="text-slate-500">
+                Choose the joints&apos; item to be offered matching pups from
+                stock.
+              </p>
+            )}
+          </>
         )}
       </section>
 

@@ -83,7 +83,7 @@ Wednesday 6 January 2027.
 | 1 · Wed 23 Dec | ✅ Six tables and RLS, Materials role, item catalogue with standard names, data checks and the cleanup list. Migration `20261221000000_tubulars.sql` |
 | 2 · Thu 24 Dec | ✅ Stock view with low and below-zero flags, movements (receipt, transfer, return, reject, correction) checked as typed, yards and vendors, stock sheet import with preview. No migration |
 | 3 · Mon 28 Dec | ✅ Tally builder: add, reorder and measure joints, depth of each line from the shoe, float collar depth, left to run; shoe, collar, length and stock checks; kept on the device and synced through the outbox; mark as run (off the well's stock) and reopen. Apply migration `20261222000000_save_tally.sql` |
-| 4 · Tue 29 Dec | Space-out check and pup suggestion, with tests for the depth maths |
+| 4 · Tue 29 Dec | ✅ Space-out in the tally builder: up to three ways to land the string at the hanger with the shoe within a tolerance above target (2 ft by default), using the well's matching pups first, then standard API pup lengths to order, and leaving joints on the rack when it is too long; Apply puts the pups below the top joint. No migration |
 | 5 · Mon 4 Jan | Well needs vs stock, shortage list, Excel and printable exports, demo data |
 | 6 · Wed 6 Jan | Browser tests of the tally builder, phone check, deploy, note to Victor drafted |
 
