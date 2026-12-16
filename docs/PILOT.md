@@ -7,7 +7,8 @@ minutes to set up, and nothing needs installing.
 
 [spudlog.williamsab.dev/demo](https://spudlog.williamsab.dev/demo) is a fictional land well, 14
 days in. Click any report date in the table to see the printed DDR. Its costs are at
-[/demo/costs](https://spudlog.williamsab.dev/demo/costs).
+[/demo/costs](https://spudlog.williamsab.dev/demo/costs), and its pipe stock and casing tally at
+[/demo/tubulars](https://spudlog.williamsab.dev/demo/tubulars).
 
 ## 2. Set up (15 minutes, office, with signal)
 
@@ -66,6 +67,26 @@ Admins and engineers can edit costs too. On a well, open **Costs**.
 6. **Overview** and **Cash plan**: spend against the AFE with flags, the estimated final cost,
    and cash out by month. **Cost report** prints it; **Excel** downloads it.
 
+## 6. Pipe and running tally (the materials coordinator, or the engineer)
+
+Invite the materials coordinator with the **materials** role: they edit pipe and read the
+drilling data. Admins and engineers can edit pipe too. Open **Tubulars** from the top menu.
+
+1. **Catalogue**: each casing and tubing item once (size, weight, grade, connection, range),
+   plus shoes, collars and pups. Type the description as it's written in your sheet and Spudlog
+   reads it; near-duplicates are flagged.
+2. **Stock**: paste the yard's stock sheet to count what's there, then record each receipt,
+   transfer to a well, return, inspection and scrapping. Stock at each location is worked out
+   from those movements.
+3. **Tally**: on a well, open **Tallies**, then **+ New tally**. Enter each joint's measured length as it is
+   tallied on the rack; it works offline and saves on the phone. It shows every joint's depth,
+   where the float collar lands and what is left to run. **Space-out** picks the pups to land the
+   hanger. **Mark as run** takes the joints out of the well's stock.
+4. **Needs**: the joints each well or hole section needs (**Suggest** works it out from the
+   section depth). The shortage list says what to send from the yard and what to order.
+5. **Excel** downloads the stock workbook and each tally; the tally also prints, with sign-off
+   lines.
+
 ## Limits during the pilot
 
 - Depth is in **feet**, the report day runs **06:00 to 06:00**, and activity codes and NPT causes
@@ -78,6 +99,8 @@ Admins and engineers can edit costs too. On a well, open **Costs**.
   Vercel. Use the real numbers but feel free to rename the well, the field and the vendors.
 - Costs: the buckets are a fixed list, there is one exchange rate per well, unpaid costs are
   assumed due 30 days after the cost, and there are no invoice approvals or AFE supplements yet.
+- Pipe: counted in joints (feet for the tally), one tally per string, no joint-by-joint
+  serial numbers, inspection certificates or vendor purchase orders yet.
 
 ## What I'd like to learn
 
@@ -91,3 +114,6 @@ Admins and engineers can edit costs too. On a well, open **Costs**.
   (after how many hours)?
 - When does a cost count as committed, and what are your payment terms?
 - Could you share a blank or anonymised AFE and cost tracker, so imports match yours?
+- How does your yard's stock sheet and your running tally look? A blank or anonymised copy of
+  each would let the imports and exports match yours.
+- Do you track pipe by joint serial number or heat, and who signs the tally?
