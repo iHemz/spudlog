@@ -13,6 +13,7 @@ import {
   listSections,
   listWellNames,
 } from "@/lib/wells/tubulars";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Pipe needs" };
 
@@ -28,7 +29,7 @@ export default function NeedsPage() {
         what the yards hold.
       </p>
       <Suspense
-        fallback={<p className="text-sm text-slate-500">Loading needs…</p>}
+        fallback={<TableSkeleton label="Loading needs…" rows={6} cols={6} />}
       >
         <Needs />
       </Suspense>

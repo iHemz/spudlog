@@ -11,6 +11,7 @@ import {
   listMovements,
   listWellNames,
 } from "@/lib/wells/tubulars";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Pipe movements" };
 
@@ -23,7 +24,7 @@ export default function MovementsPage() {
         Receive, transfer, return or reject pipe. Stock is the sum of these.
       </p>
       <Suspense
-        fallback={<p className="text-sm text-slate-500">Loading movements…</p>}
+        fallback={<TableSkeleton label="Loading movements…" rows={8} cols={6} />}
       >
         <Movements />
       </Suspense>

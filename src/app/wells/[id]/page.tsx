@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { WellDashboard } from "@/components/dashboard/WellDashboard";
 import { requireMember } from "@/lib/auth/session";
 import { loadWell } from "@/lib/wells/queries";
+import { DashboardSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Well" };
 
@@ -16,7 +17,7 @@ export default function WellPage({ params }: PageProps<"/wells/[id]">) {
         <Link href="/wells" className="text-slate-500 hover:text-slate-900">Wells</Link>
         <span aria-hidden="true" className="px-1.5 text-slate-400">/</span>
       </p>
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading well…</p>}>
+      <Suspense fallback={<DashboardSkeleton label="Loading well…" />}>
         <Well params={params} />
       </Suspense>
     </>

@@ -8,12 +8,13 @@ import { requireMember } from "@/lib/auth/session";
 import { lookahead } from "@/lib/drilling/calc";
 import { formatDate, formatFt, formatNumber, planStatus } from "@/lib/format";
 import { listWells, type WellListItem } from "@/lib/wells/queries";
+import { CardGridSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Wells" };
 
 export default function WellsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading wells…</p>}>
+    <Suspense fallback={<CardGridSkeleton label="Loading wells…" />}>
       <WellsList />
     </Suspense>
   );

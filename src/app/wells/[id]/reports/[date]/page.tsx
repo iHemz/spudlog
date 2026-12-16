@@ -5,12 +5,13 @@ import { Suspense } from "react";
 import { DailyReportView } from "@/components/reports/DailyReportView";
 import { requireMember } from "@/lib/auth/session";
 import { loadWell } from "@/lib/wells/queries";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Daily report" };
 
 export default function DailyReportPage({ params }: PageProps<"/wells/[id]/reports/[date]">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading report…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading report…" title stats={4} rows={8} />}>
       <DailyReport params={params} />
     </Suspense>
   );

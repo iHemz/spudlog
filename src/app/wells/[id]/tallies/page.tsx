@@ -7,6 +7,7 @@ import { canWriteTubulars } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { loadWell } from "@/lib/wells/queries";
 import { listTallies } from "@/lib/wells/tubulars";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Tallies" };
 
@@ -14,7 +15,7 @@ export default function TalliesPage({
   params,
 }: PageProps<"/wells/[id]/tallies">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading…" title rows={5} />}>
       <Tallies params={params} />
     </Suspense>
   );

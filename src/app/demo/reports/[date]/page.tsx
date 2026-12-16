@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DailyReportView } from "@/components/reports/DailyReportView";
 import { demoWell } from "@/lib/drilling/demoWell";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Demo daily report" };
 
@@ -18,7 +19,7 @@ export default function DemoReportPage({ params }: PageProps<"/demo/reports/[dat
       <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden">
         Demo data: a fictional land well. <Link href="/demo" className="underline">Back to the dashboard</Link>
       </p>
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading report…</p>}>
+      <Suspense fallback={<TableSkeleton label="Loading report…" title stats={4} rows={8} />}>
         <DemoReport params={params} />
       </Suspense>
     </main>

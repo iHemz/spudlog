@@ -7,12 +7,13 @@ import { canWriteCosts } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { listVendors, loadContracts } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Contracts" };
 
 export default function ContractsPage({ params }: PageProps<"/wells/[id]/costs/contracts">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading contracts…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading contracts…" title tabs rows={5} />}>
       <Contracts params={params} />
     </Suspense>
   );

@@ -11,6 +11,7 @@ import {
   listMovements,
   listWellNames,
 } from "@/lib/wells/tubulars";
+import { FormSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Import a stock sheet" };
 
@@ -19,7 +20,7 @@ export default function ImportPage() {
     <>
       <TubularsNav current="/import" />
       <h1 className="mb-4 text-2xl font-semibold">Import a stock sheet</h1>
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<FormSkeleton label="Loading…" sections={1} fields={3} />}>
         <Import />
       </Suspense>
     </>

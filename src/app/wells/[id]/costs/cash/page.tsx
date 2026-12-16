@@ -7,12 +7,13 @@ import { requireMember } from "@/lib/auth/session";
 import { costReport } from "@/lib/costs/report";
 import { listVendors, loadAfe, loadContracts, loadCostLines } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Cash plan" };
 
 export default function CashPlanPage({ params }: PageProps<"/wells/[id]/costs/cash">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading the cash plan…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading the cash plan…" title tabs stats={4} rows={6} />}>
       <Cash params={params} />
     </Suspense>
   );

@@ -7,12 +7,13 @@ import { siteOrigin } from "@/lib/auth/origin";
 import { requireMember } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Team" };
 
 export default function TeamPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading team…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading team…" title rows={4} cols={3} />}>
       <Team />
     </Suspense>
   );

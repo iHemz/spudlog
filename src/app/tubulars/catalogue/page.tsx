@@ -5,6 +5,7 @@ import { TubularsNav } from "@/components/tubulars/TubularsNav";
 import { canWriteTubulars } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { listItems } from "@/lib/wells/tubulars";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Pipe catalogue" };
 
@@ -18,9 +19,7 @@ export default function CataloguePage() {
         accessory. Stock, tallies and well needs all use these names.
       </p>
       <Suspense
-        fallback={
-          <p className="text-sm text-slate-500">Loading the catalogue…</p>
-        }
+        fallback={<TableSkeleton label="Loading the catalogue…" rows={8} cols={6} />}
       >
         <Catalogue />
       </Suspense>

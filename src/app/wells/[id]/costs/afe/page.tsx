@@ -7,12 +7,13 @@ import { canWriteCosts } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { loadAfe } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
+import { FormSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "AFE setup" };
 
 export default function AfeSetupPage({ params }: PageProps<"/wells/[id]/costs/afe">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading AFE…</p>}>
+    <Suspense fallback={<FormSkeleton label="Loading AFE…" title tabs sections={2} fields={6} />}>
       <AfeSetup params={params} />
     </Suspense>
   );

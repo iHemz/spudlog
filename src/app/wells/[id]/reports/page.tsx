@@ -7,13 +7,14 @@ import { requireMember } from "@/lib/auth/session";
 import { dailySummaries } from "@/lib/drilling/history";
 import { formatDate, formatFt, formatHours, formatNumber } from "@/lib/format";
 import { loadWell } from "@/lib/wells/queries";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Reports" };
 
 /** Every daily report for a well, newest first, with the day's numbers. */
 export default function ReportsPage({ params }: PageProps<"/wells/[id]/reports">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading reports…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading reports…" title rows={8} cols={6} />}>
       <Reports params={params} />
     </Suspense>
   );

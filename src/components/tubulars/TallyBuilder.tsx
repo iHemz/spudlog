@@ -41,6 +41,7 @@ import {
   type TallyInput,
   type TallyLineInput,
 } from "@/lib/tubulars/tally";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 const newId = () => crypto.randomUUID();
@@ -450,7 +451,7 @@ export function TallyBuilder(props: {
     );
   }
   if (id === null)
-    return <p className="text-sm text-slate-500">Loading the tally…</p>;
+    return <TableSkeleton label="Loading the tally…" rows={8} cols={5} />;
 
   const toleranceFt = num(tolerance);
   const spaceOut = planSpaceOut(input, {
