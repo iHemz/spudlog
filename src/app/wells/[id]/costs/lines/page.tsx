@@ -7,12 +7,13 @@ import { canWriteCosts } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { listVendors, loadAfe, loadContracts, loadCostLines } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Cost lines" };
 
 export default function CostLinesPage({ params }: PageProps<"/wells/[id]/costs/lines">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading costs…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading costs…" title tabs rows={8} cols={6} />}>
       <CostLines params={params} />
     </Suspense>
   );

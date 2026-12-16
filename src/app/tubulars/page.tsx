@@ -5,6 +5,7 @@ import { TubularsNav } from "@/components/tubulars/TubularsNav";
 import { requireMember } from "@/lib/auth/session";
 import { stockLevels } from "@/lib/tubulars/stock";
 import { listItems, listLocations, listMovements } from "@/lib/wells/tubulars";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Pipe stock" };
 
@@ -18,7 +19,7 @@ export default function StockPage() {
         vendors, from every movement recorded.
       </p>
       <Suspense
-        fallback={<p className="text-sm text-slate-500">Counting stock…</p>}
+        fallback={<TableSkeleton label="Counting stock…" rows={8} cols={6} />}
       >
         <Stock />
       </Suspense>

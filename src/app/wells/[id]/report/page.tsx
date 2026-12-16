@@ -13,13 +13,14 @@ import {
 import type { WellData } from "@/lib/drilling/types";
 import { formatDate, formatInches } from "@/lib/format";
 import { loadWell } from "@/lib/wells/queries";
+import { FormSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Daily report" };
 
 /** New report, or `?date=YYYY-MM-DD` to open that day's report for editing. */
 export default function ReportPage({ params, searchParams }: PageProps<"/wells/[id]/report">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+    <Suspense fallback={<FormSkeleton label="Loading…" title sections={3} fields={6} />}>
       <Report params={params} searchParams={searchParams} />
     </Suspense>
   );

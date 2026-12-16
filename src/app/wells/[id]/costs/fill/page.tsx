@@ -7,12 +7,13 @@ import { canWriteCosts } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { listVendors, loadContracts, loadCostLines } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Fill costs from DDRs" };
 
 export default function FillPage({ params }: PageProps<"/wells/[id]/costs/fill">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading reports…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading reports…" title tabs rows={6} />}>
       <Fill params={params} />
     </Suspense>
   );

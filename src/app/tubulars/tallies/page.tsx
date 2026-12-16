@@ -6,6 +6,7 @@ import { TubularsNav } from "@/components/tubulars/TubularsNav";
 import { canWriteTubulars } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { listTallies, listWellNames } from "@/lib/wells/tubulars";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Running tallies" };
 
@@ -19,7 +20,7 @@ export default function AllTalliesPage() {
         its pipe off the well&apos;s stock.
       </p>
       <Suspense
-        fallback={<p className="text-sm text-slate-500">Loading tallies…</p>}
+        fallback={<TableSkeleton label="Loading tallies…" rows={5} cols={5} />}
       >
         <AllTallies />
       </Suspense>

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ReportImport } from "@/components/reports/ReportImport";
 import { requireMember } from "@/lib/auth/session";
 import { loadWell } from "@/lib/wells/queries";
+import { FormSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Import reports" };
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Import reports" };
 export default function ImportPage({ params }: PageProps<"/wells/[id]/import">) {
   return (
     <div className="mx-auto max-w-4xl">
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<FormSkeleton label="Loading…" title sections={1} fields={3} />}>
         <Import params={params} />
       </Suspense>
     </div>

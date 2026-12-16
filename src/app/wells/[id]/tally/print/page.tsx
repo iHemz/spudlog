@@ -7,6 +7,7 @@ import { TallySheet } from "@/components/tubulars/TallySheet";
 import { requireMember } from "@/lib/auth/session";
 import { loadWell } from "@/lib/wells/queries";
 import { listItems, listTallies } from "@/lib/wells/tubulars";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Tally sheet" };
 
@@ -16,7 +17,7 @@ export default function TallyPrintPage({
   searchParams,
 }: PageProps<"/wells/[id]/tally/print">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading…" title rows={10} cols={5} />}>
       <Sheet params={params} searchParams={searchParams} />
     </Suspense>
   );

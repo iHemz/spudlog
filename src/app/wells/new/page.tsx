@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { NewWellForm } from "@/components/wells/NewWellForm";
 import { requireMember } from "@/lib/auth/session";
+import { FormSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "New well" };
 
@@ -14,7 +15,7 @@ export default function NewWellPage() {
         <Link href="/wells" className="text-slate-500 underline">Wells</Link>
       </p>
       <h1 className="mb-4 text-2xl font-semibold">New well</h1>
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<FormSkeleton label="Loading…" sections={2} fields={6} />}>
         <NewWellGate />
       </Suspense>
     </div>

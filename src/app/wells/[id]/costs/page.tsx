@@ -14,13 +14,14 @@ import {
   loadCostLines,
 } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Costs" };
 
 export default function CostsPage({ params }: PageProps<"/wells/[id]/costs">) {
   return (
     <Suspense
-      fallback={<p className="text-sm text-slate-500">Loading costs…</p>}
+      fallback={<TableSkeleton label="Loading costs…" title tabs stats={4} rows={5} />}
     >
       <Costs params={params} />
     </Suspense>

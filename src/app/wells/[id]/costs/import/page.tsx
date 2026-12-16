@@ -7,12 +7,13 @@ import { canWriteCosts } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { listVendors, loadContracts, loadCostLines } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
+import { FormSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Import a vendor statement" };
 
 export default function ImportStatementPage({ params }: PageProps<"/wells/[id]/costs/import">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+    <Suspense fallback={<FormSkeleton label="Loading…" title tabs sections={1} fields={3} />}>
       <ImportStatement params={params} />
     </Suspense>
   );

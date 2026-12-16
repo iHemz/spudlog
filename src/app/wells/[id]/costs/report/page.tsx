@@ -6,12 +6,13 @@ import { requireMember } from "@/lib/auth/session";
 import { costReport } from "@/lib/costs/report";
 import { listVendors, loadAfe, loadContracts, loadCostLines } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Cost report" };
 
 export default function CostReportPage({ params }: PageProps<"/wells/[id]/costs/report">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading the cost report…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading the cost report…" title stats={4} rows={8} />}>
       <Report params={params} />
     </Suspense>
   );

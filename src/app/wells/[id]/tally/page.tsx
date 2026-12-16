@@ -14,6 +14,7 @@ import {
   listTallies,
   wellLocationId,
 } from "@/lib/wells/tubulars";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Running tally" };
 
@@ -23,7 +24,7 @@ export default function TallyPage({
   searchParams,
 }: PageProps<"/wells/[id]/tally">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+    <Suspense fallback={<TableSkeleton label="Loading…" title rows={8} cols={5} />}>
       <Tally params={params} searchParams={searchParams} />
     </Suspense>
   );

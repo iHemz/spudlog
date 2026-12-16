@@ -9,12 +9,13 @@ import { ticketCheck } from "@/lib/costs/ticketCheck";
 import { formatMoney } from "@/lib/format";
 import { listVendors, loadContracts, loadCostLines } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
+import { TableSkeleton } from "@/components/app/Skeletons";
 
 export const metadata: Metadata = { title: "Ticket check" };
 
 export default function TicketCheckPage({ params }: PageProps<"/wells/[id]/costs/check">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Checking tickets…</p>}>
+    <Suspense fallback={<TableSkeleton label="Checking tickets…" title tabs rows={6} />}>
       <TicketCheck params={params} />
     </Suspense>
   );
