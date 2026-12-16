@@ -192,3 +192,8 @@ belong to wells and hole sections, and the same people log in.
   20 ft) to order. A string that's too long leaves up to two joints on the rack, never from
   the shoe track. Applied pups go in at their nominal length, just below the top joint, with
   a note to measure them.
+- **Needs and shortages.** A well's need for an item is covered by what is at the well and
+  what has already been run there; the rest is to send, and what the yards can't supply is to
+  order. Stock at vendors (inspection) and below-zero counts are not counted as available.
+  The suggested joints are the section depth from surface over the middle of the item's API
+  range, plus 5% spare; a liner or tieback is entered by hand.

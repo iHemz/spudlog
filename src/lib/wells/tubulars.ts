@@ -5,6 +5,7 @@ import type {
   Movement,
   MovementKind,
 } from "@/lib/tubulars/stock";
+import type { StringNeed } from "@/lib/tubulars/needs";
 import type { LineKind, Tally, TallyStatus } from "@/lib/tubulars/tally";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -142,4 +143,49 @@ export async function wellLocationId(wellId: string): Promise<string | null> {
     .eq("well_id", wellId)
     .maybeSingle();
   return data ? String(data.id) : null;
+}
+
+export const toNeed = (r: Row): StringNeed => ({
+  id: String(r.id),
+  wellId: String(r.well_id),
+  sectionId: r.section_id ? String(r.section_id) : null,
+  itemId: String(r.item_id),
+  jointsNeeded: Number(r.joints_needed),
+});
+
+/** Every well's string needs. */
+export async function listNeeds(): Promise<StringNeed[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("string_needs")
+    .select("id, well_id, section_id, item_id, joints_needed");
+  if (error) throw new Error(`Could not load the needs: ${error.message}`);
+  return (data as Row[]).map(toNeed);
+}
+
+export interface SectionChoice {
+  id: string;
+  wellId: string;
+  sizeIn: number;
+  startFt: number;
+  endFt: number;
+  casingIn: number | null;
+}
+
+/** Every well's hole sections, shallowest first. */
+export async function listSections(): Promise<SectionChoice[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("hole_sections")
+    .select("id, well_id, size_in, planned_start_ft, planned_end_ft, casing_size_in")
+    .order("planned_start_ft");
+  if (error) throw new Error(`Could not load the hole sections: ${error.message}`);
+  return (data as Row[]).map((r) => ({
+    id: String(r.id),
+    wellId: String(r.well_id),
+    sizeIn: Number(r.size_in),
+    startFt: Number(r.planned_start_ft),
+    endFt: Number(r.planned_end_ft),
+    casingIn: numOrNull(r.casing_size_in),
+  }));
 }

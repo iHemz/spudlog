@@ -1,5 +1,5 @@
 /**
- * Loads the demo company, the demo well and its costs into Supabase, from the same data
+ * Loads the demo company, the demo well, its costs and its pipe into Supabase, from the same data
  * as the public /demo page. Idempotent: the demo rows have fixed ids, so
  * running it again updates them instead of duplicating.
  *
@@ -13,6 +13,7 @@ import { existsSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { demoCosts, DEMO_FX_RATE, DEMO_WARN_PCT } from "../src/lib/costs/demoCosts";
 import { demoWell } from "../src/lib/drilling/demoWell";
+import { demoTubulars } from "../src/lib/tubulars/demoTubulars";
 
 // Same files Next.js reads; .env.local wins over .env.
 for (const file of [".env.local", ".env"]) {
@@ -184,6 +185,86 @@ async function main() {
       status: l.status,
       ticket_ref: l.ticketRef,
       source: l.source,
+    })),
+  );
+
+  // Pipe: catalogue, the yard and vendor, movements, Demo-7's tally and needs.
+  const t = demoTubulars();
+  await upsert(
+    "items",
+    t.items.map((i) => ({
+      id: i.id,
+      company_id,
+      type: i.type,
+      od_in: i.odIn,
+      weight_lbft: i.weightLbft,
+      grade: i.grade,
+      connection: i.connection,
+      range: i.range,
+      description: i.description,
+      standard_name: i.standardName,
+    })),
+  );
+  await upsert(
+    "locations",
+    t.locations.map((l) => ({ id: l.id, company_id, name: l.name, kind: l.kind, well_id: l.wellId })),
+  );
+  await upsert(
+    "movements",
+    t.movements.map((m) => ({
+      id: m.id,
+      company_id,
+      item_id: m.itemId,
+      from_location_id: m.fromLocationId,
+      to_location_id: m.toLocationId,
+      kind: m.kind,
+      joints: m.joints,
+      length_ft: m.lengthFt,
+      moved_on: m.movedOn,
+      reference: m.reference,
+      note: m.note,
+      tally_id: m.tallyId,
+    })),
+  );
+  await upsert("tallies", [
+    {
+      id: t.tally.id,
+      company_id,
+      well_id: t.tally.wellId,
+      section_id: t.tally.sectionId,
+      string_name: t.tally.stringName,
+      target_shoe_ft: t.tally.targetShoeFt,
+      target_hanger_ft: t.tally.targetHangerFt,
+      rkb_elevation_ft: t.tally.rkbElevationFt,
+      status: t.tally.status,
+      run_on: t.tally.runOn,
+      client_updated_at: t.tally.clientUpdatedAt,
+    },
+  ]);
+  await db.from("tally_lines").delete().eq("tally_id", t.tally.id);
+  await upsert(
+    "tally_lines",
+    t.tally.lines.map((l, i) => ({
+      id: l.id,
+      company_id,
+      tally_id: t.tally.id,
+      position: i + 1,
+      item_id: l.itemId,
+      joint_no: l.jointNo,
+      measured_length_ft: l.lengthFt,
+      kind: l.kind,
+      note: l.note,
+    })),
+  );
+  await upsert(
+    "string_needs",
+    t.needs.map((n) => ({
+      id: n.id,
+      company_id,
+      well_id: n.wellId,
+      section_id: n.sectionId,
+      item_id: n.itemId,
+      joints_needed: n.jointsNeeded,
     })),
   );
 

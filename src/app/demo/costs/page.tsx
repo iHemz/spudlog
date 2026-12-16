@@ -21,6 +21,10 @@ export default function DemoCostsPage() {
           Drilling dashboard
         </Link>{" "}
         ·{" "}
+        <Link href="/demo/tubulars" className="underline">
+          Pipe and tally
+        </Link>{" "}
+        ·{" "}
         <Link href="/" className="underline">
           Back to Spudlog
         </Link>
