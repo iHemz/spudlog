@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { LogoMark } from "@/components/app/Icons";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { isSupabaseConfigured } from "@/lib/env";
 
@@ -9,8 +10,9 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function LoginPage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
-      <Link href="/" className="mb-8 text-sm font-semibold uppercase tracking-widest text-orange-600">
-        Spudlog
+      <Link href="/" className="mb-8 flex items-center gap-2.5">
+        <LogoMark className="size-9" />
+        <span className="text-xl font-bold tracking-tight">Spudlog</span>
       </Link>
       {isSupabaseConfigured() ? (
         <Suspense fallback={<div className="h-72 w-full max-w-sm" />}>

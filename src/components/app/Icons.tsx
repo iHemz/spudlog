@@ -27,7 +27,7 @@ export function LogoMark({ className }: { className?: string }) {
       <path
         d="M14 6v10M9 11l5 5 5-5M8 21h12"
         stroke="#fff"
-        strokeWidth={2.2}
+        strokeWidth={2.4}
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
