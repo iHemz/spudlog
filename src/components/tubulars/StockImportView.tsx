@@ -116,7 +116,7 @@ export function StockImportView(props: {
           onChange={(e) => setText(e.target.value)}
           aria-label="Pasted stock sheet"
           rows={6}
-          className={`${inputClass} mt-3 font-mono text-sm`}
+          className={`${inputClass} mt-3 font-mono text-base sm:text-sm`}
           placeholder={STOCK_CSV_TEMPLATE}
         />
         <div className="mt-3 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">

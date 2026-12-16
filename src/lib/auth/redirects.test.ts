@@ -6,6 +6,8 @@ describe("isProtectedPath", () => {
     expect(isProtectedPath("/wells")).toBe(true);
     expect(isProtectedPath("/wells/abc/reports")).toBe(true);
     expect(isProtectedPath("/onboarding")).toBe(true);
+    expect(isProtectedPath("/tubulars")).toBe(true);
+    expect(isProtectedPath("/tubulars/needs")).toBe(true);
     expect(isProtectedPath("/")).toBe(false);
     expect(isProtectedPath("/demo")).toBe(false);
     expect(isProtectedPath("/login")).toBe(false);
