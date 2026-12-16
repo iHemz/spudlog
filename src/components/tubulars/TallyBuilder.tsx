@@ -51,7 +51,14 @@ const ft2 = (n: number) =>
 const AUTOSAVE_MS = 800;
 /** Reorder and remove: 40 px square on a phone, for gloved hands; compact from sm up. */
 const LINE_BUTTON =
-  "flex min-h-10 min-w-10 items-center justify-center rounded border border-slate-300 sm:min-h-0 sm:min-w-0 sm:px-2 sm:py-1";
+  "flex min-h-10 min-w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 sm:min-h-8 sm:min-w-8";
+const card = "rounded-xl border border-slate-200 bg-white";
+/** Small stroke icons for the line buttons; the buttons carry the names. */
+const Glyph = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
 
 type Row = Omit<TallyLineInput, "lengthFt"> & { length: string };
 type Head = {
@@ -499,10 +506,10 @@ export function TallyBuilder(props: {
     <div className="space-y-4">
       <section
         aria-label="String"
-        className="rounded-lg border border-slate-200 bg-white p-4"
+        className={`${card} p-4 md:p-5`}
       >
         {isRun && (
-          <p className="mb-3 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">
+          <p className="mb-4 rounded-lg bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-900">
             Run on {formatDate(props.initial!.runOn!)}. Reopen it to change the
             lines.
           </p>
@@ -555,34 +562,34 @@ export function TallyBuilder(props: {
 
       <section
         aria-label="Tally summary"
-        className="sticky top-0 z-10 rounded-lg border border-slate-200 bg-white/95 p-3 text-sm shadow-sm backdrop-blur"
+        className="sticky top-0 z-10 rounded-xl bg-ink p-4 text-sm text-white shadow-lg print:static"
       >
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
           <div>
-            <dt className="text-slate-500">Length</dt>
-            <dd className="font-semibold">{ft2(summary.totalFt)}</dd>
+            <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Length</dt>
+            <dd className="font-mono text-lg font-semibold">{ft2(summary.totalFt)}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Pieces</dt>
-            <dd className="font-semibold">
+            <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Pieces</dt>
+            <dd className="text-base font-semibold">
               {plural(summary.joints, "joint")}
               {summary.pups > 0 && `, ${plural(summary.pups, "pup")}`}
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500">Float collar at</dt>
-            <dd className="font-semibold">
+            <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Float collar at</dt>
+            <dd className="font-mono text-lg font-semibold">
               {summary.collarFt === null ? "–" : ft2(summary.collarFt)}
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500">
+            <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               {summary.leftToRunFt !== null && summary.leftToRunFt < 0
                 ? "Too long by"
                 : "Left to run"}
             </dt>
             <dd
-              className={`font-semibold ${summary.leftToRunFt !== null && summary.leftToRunFt < 0 ? "text-red-700" : ""}`}
+              className={`font-mono text-lg font-semibold ${summary.leftToRunFt !== null && summary.leftToRunFt < 0 ? "text-red-300" : "text-orange-300"}`}
             >
               {summary.leftToRunFt === null
                 ? "Set shoe and hanger"
@@ -590,7 +597,7 @@ export function TallyBuilder(props: {
             </dd>
           </div>
         </dl>
-        <p className="mt-1 text-xs text-slate-500" aria-live="polite">
+        <p className="mt-2 text-xs text-ink-muted empty:mt-0" aria-live="polite">
           {editable &&
             (errors.length
               ? "Not kept on the device until the errors below are fixed."
@@ -605,16 +612,18 @@ export function TallyBuilder(props: {
         serverErrors.length > 0) && (
         <section
           aria-label="Tally checks"
-          className="space-y-1 rounded-lg border border-slate-200 bg-white p-3 text-sm"
+          className={`${card} divide-y divide-slate-100 text-sm`}
         >
           {[...serverErrors, ...errors].map((e) => (
-            <p key={e} className="text-red-700">
+            <p key={e} className="flex items-start gap-2.5 px-4 py-2.5 text-red-800">
+              <span aria-hidden="true" className="mt-1.5 size-2 flex-none rounded-full bg-red-700" />
               {e}
             </p>
           ))}
           {check.warnings.map((w) => (
-            <p key={w} className="text-amber-800">
-              ⚠ {w}
+            <p key={w} className="flex items-start gap-2.5 px-4 py-2.5 text-amber-900">
+              <span aria-hidden="true" className="mt-1.5 size-2 flex-none rounded-full bg-amber-500" />
+              {w}
             </p>
           ))}
         </section>
@@ -622,9 +631,9 @@ export function TallyBuilder(props: {
 
       <section
         aria-label="Tally lines"
-        className="rounded-lg border border-slate-200 bg-white"
+        className={`${card} overflow-hidden`}
       >
-        <h2 className="border-b border-slate-200 px-4 py-2 font-semibold">
+        <h2 className="border-b border-slate-200 px-4 py-3 text-base font-semibold md:px-5">
           Running order{" "}
           <span className="text-sm font-normal text-slate-500">
             · first in the hole at the top
@@ -643,10 +652,12 @@ export function TallyBuilder(props: {
               return (
                 <li
                   key={row.id}
-                  className="grid grid-cols-[1.75rem_1fr_auto] sm:grid-cols-[2.5rem_1fr_auto] items-start gap-x-2 gap-y-1 px-3 py-2 text-sm"
+                  className="grid grid-cols-[1.75rem_1fr] items-start gap-x-2.5 gap-y-2 px-3 py-3 text-sm hover:bg-slate-50/70 sm:grid-cols-[2.5rem_1fr_auto] sm:gap-y-1 md:px-5"
                   aria-label={`Line ${r.position}`}
                 >
-                  <span className="pt-1.5 text-slate-500">{r.position}</span>
+                  <span className="mt-1.5 flex h-7 min-w-7 items-center justify-center rounded-md bg-slate-100 px-1 font-mono text-xs font-semibold text-slate-600">
+                    {r.position}
+                  </span>
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <select
@@ -656,7 +667,7 @@ export function TallyBuilder(props: {
                         }
                         disabled={!editable}
                         aria-label={`Kind, line ${r.position}`}
-                        className="rounded border border-slate-300 bg-white px-1 py-1 text-base sm:text-sm"
+                        className="min-h-10 rounded-md border border-slate-300 bg-white px-2 text-base sm:text-sm"
                       >
                         {LINE_KINDS.map((k) => (
                           <option key={k} value={k}>
@@ -673,7 +684,7 @@ export function TallyBuilder(props: {
                           disabled={!editable}
                           aria-label={`Joint number, line ${r.position}`}
                           placeholder="No."
-                          className="w-14 rounded border border-slate-300 px-2 py-1 text-base sm:w-16 sm:text-sm"
+                          className="min-h-10 w-14 rounded-md border border-slate-300 px-2 font-mono text-base sm:w-16 sm:text-sm"
                         />
                       )}
                       <input
@@ -684,7 +695,7 @@ export function TallyBuilder(props: {
                         disabled={!editable}
                         inputMode="decimal"
                         aria-label={`Length, line ${r.position}`}
-                        className="w-20 rounded border border-slate-300 px-2 py-1 text-right text-base sm:w-24 sm:text-sm"
+                        className="min-h-10 w-20 rounded-md border border-slate-300 px-2 text-right font-mono text-base sm:w-24 sm:text-sm"
                       />
                       <span className="text-slate-500">ft</span>
                     </div>
@@ -695,7 +706,7 @@ export function TallyBuilder(props: {
                       }
                       disabled={!editable}
                       aria-label={`Item, line ${r.position}`}
-                      className="block w-full truncate rounded border border-slate-300 bg-white px-1 py-1 text-base sm:text-sm"
+                      className="block min-h-10 w-full truncate rounded-md border border-slate-300 bg-white px-2 text-base sm:text-sm"
                     >
                       <option value="">
                         {itemName.size
@@ -712,7 +723,7 @@ export function TallyBuilder(props: {
                           </option>
                         ))}
                     </select>
-                    <p className="text-xs text-slate-500">
+                    <p className="font-mono text-xs text-slate-500">
                       Cum. {ft2(r.cumulativeFt)}
                       {r.topFt !== null &&
                         r.bottomFt !== null &&
@@ -720,7 +731,8 @@ export function TallyBuilder(props: {
                     </p>
                   </div>
                   {editable && (
-                    <div className="flex gap-1">
+                    // Under the fields on a phone, so the length and item get the width.
+                    <div className="col-start-2 flex gap-2 sm:col-start-auto sm:gap-1">
                       <button
                         type="button"
                         className={LINE_BUTTON}
@@ -731,7 +743,7 @@ export function TallyBuilder(props: {
                         )}
                         disabled={i === 0}
                       >
-                        ↑
+                        <Glyph d="M12 19V5M6 11l6-6 6 6" />
                       </button>
                       <button
                         type="button"
@@ -743,18 +755,18 @@ export function TallyBuilder(props: {
                         )}
                         disabled={i === rows.length - 1}
                       >
-                        ↓
+                        <Glyph d="M12 5v14M6 13l6 6 6-6" />
                       </button>
                       <button
                         type="button"
-                        className={`${LINE_BUTTON} text-red-700`}
+                        className={`${LINE_BUTTON} text-red-700 hover:text-red-800`}
                         aria-label={`Remove line ${r.position}`}
                         onClick={() => (
                           change(),
                           setRows((rs) => rs.filter((x) => x.id !== row.id))
                         )}
                       >
-                        ✕
+                        <Glyph d="M6 6l12 12M18 6L6 18" />
                       </button>
                     </div>
                   )}
@@ -767,7 +779,7 @@ export function TallyBuilder(props: {
         {editable && (
           <form
             aria-label="Add a line"
-            className="grid grid-cols-2 items-end gap-2 border-t border-slate-200 bg-slate-50 p-3 sm:grid-cols-[auto_1fr_5rem_7rem_auto]"
+            className="grid grid-cols-2 items-end gap-3 border-t border-slate-200 bg-slate-50 p-4 sm:grid-cols-[auto_1fr_5rem_7rem_auto] md:px-5"
             onSubmit={(e) => {
               e.preventDefault();
               addLine();
@@ -835,10 +847,10 @@ export function TallyBuilder(props: {
 
       <section
         aria-label="Space-out"
-        className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm"
+        className={`${card} space-y-3 p-4 text-sm md:p-5`}
       >
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 className="font-semibold">Space-out</h2>
+          <h2 className="text-base font-semibold">Space-out</h2>
           <label className="flex items-center gap-2">
             <span className="text-slate-600">Shoe may land up to</span>
             <input
@@ -846,7 +858,7 @@ export function TallyBuilder(props: {
               onChange={(e) => setTolerance(e.target.value)}
               inputMode="decimal"
               aria-label="Space-out tolerance (ft)"
-              className="w-16 rounded border border-slate-300 px-2 py-1 text-right text-base sm:text-sm"
+              className="min-h-10 w-16 rounded-md border border-slate-300 px-2 text-right font-mono text-base sm:text-sm"
             />
             <span className="text-slate-600">ft above target</span>
           </label>
@@ -856,7 +868,7 @@ export function TallyBuilder(props: {
             Set the shoe and hanger depths to space out the string.
           </p>
         ) : spaceOut.spacedOut ? (
-          <p className="rounded-md bg-green-50 px-3 py-2 text-green-800">
+          <p className="rounded-lg bg-emerald-50 px-3.5 py-2.5 text-emerald-900">
             Spaced out: the shoe lands {ft2(spaceOut.leftFt)} above its target,
             at {ft2(input.targetShoeFt! - spaceOut.leftFt)}.
           </p>
@@ -881,7 +893,7 @@ export function TallyBuilder(props: {
                 {spaceOut.plans.map((plan, i) => (
                   <li
                     key={i}
-                    className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-slate-100 p-2"
+                    className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-200 p-3"
                     aria-label={`Space-out option ${i + 1}`}
                   >
                     <div className="min-w-0">
@@ -937,7 +949,7 @@ export function TallyBuilder(props: {
       {props.canEdit && (
         <section
           aria-label="Save and run"
-          className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 text-sm"
+          className={`${card} space-y-3 p-4 text-sm md:p-5`}
         >
           {!isRun ? (
             <>
@@ -960,7 +972,7 @@ export function TallyBuilder(props: {
                 </button>
               </div>
               <div className="border-t border-slate-100 pt-3">
-                <h2 className="font-semibold">Mark as run</h2>
+                <h2 className="text-base font-semibold">Mark as run</h2>
                 <p className="text-slate-500">
                   Once the string is in the hole: takes{" "}
                   {usage.length
@@ -1030,7 +1042,7 @@ export function TallyBuilder(props: {
       {notice && (
         <p
           role="status"
-          className={`rounded-md px-3 py-2 text-sm ${notice.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}
+          className={`rounded-lg px-3.5 py-2.5 text-sm ${notice.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}
         >
           {notice.text}
         </p>
