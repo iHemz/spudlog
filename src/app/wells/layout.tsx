@@ -1,10 +1,5 @@
-import { AppHeader } from "@/components/app/AppHeader";
+import { AppShell } from "@/components/app/AppShell";
 
 export default function WellsLayout({ children }: LayoutProps<"/wells">) {
-  return (
-    <>
-      <AppHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
-    </>
-  );
+  return <AppShell width="wide">{children}</AppShell>;
 }

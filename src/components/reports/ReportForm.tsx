@@ -25,7 +25,17 @@ import { listOutbox, putInOutbox, syncOutbox } from "@/lib/offline/outboxStore";
 import { formatFt, formatNumber } from "@/lib/format";
 
 const input =
-  "mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200";
+  "mt-1.5 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base focus:border-orange-600 focus:outline-none focus:ring-3 focus:ring-orange-200";
+/** Figures: mono, so digits line up and read at a glance on the rig. */
+const numberInput = `${input} font-mono`;
+
+/** Colours of the 24-hour bar; the same plan/actual family as the dashboard. */
+const CODE_COLOUR: Partial<Record<ActivityCode, string>> = {
+  drilling: "bg-orange-600",
+  circulating: "bg-plan",
+  tripping: "bg-slate-600",
+  npt: "bg-red-700",
+};
 const label = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 type Row = LineInput & { key: number };
@@ -228,14 +238,14 @@ export function ReportForm(props: {
             <input type="date" required readOnly={props.isEdit} value={head.reportDate} onChange={set("reportDate")} className={input} />
           </Field>
           <Field label="Depth at 06:00 (ft)">
-            <input type="number" required inputMode="decimal" min="0" step="any" value={head.depth} onChange={set("depth")} className={input} />
+            <input type="number" required inputMode="decimal" min="0" step="any" value={head.depth} onChange={set("depth")} className={numberInput} />
           </Field>
           <div className="text-sm">
             <span className="font-medium text-slate-700">Footage</span>
-            <p className="mt-1 py-2 text-base">
+            <p className="mt-1.5 py-2 font-mono text-base font-semibold">
               {footage === null ? "—" : formatFt(footage)}
               {previous && (
-                <span className="block text-xs text-slate-500">
+                <span className="block font-sans text-xs font-normal text-slate-500">
                   from {formatFt(previous.depth0600Ft)} on {previous.reportDate}
                 </span>
               )}
@@ -250,10 +260,10 @@ export function ReportForm(props: {
             </select>
           </Field>
           <Field label="Mud weight (ppg)">
-            <input type="number" inputMode="decimal" min="0" step="any" value={head.mudWeight} onChange={set("mudWeight")} className={input} />
+            <input type="number" inputMode="decimal" min="0" step="any" value={head.mudWeight} onChange={set("mudWeight")} className={numberInput} />
           </Field>
           <Field label="Losses (bbl)">
-            <input type="number" inputMode="decimal" min="0" step="any" value={head.losses} onChange={set("losses")} className={input} />
+            <input type="number" inputMode="decimal" min="0" step="any" value={head.losses} onChange={set("losses")} className={numberInput} />
           </Field>
         </div>
         <div className="mt-4">
@@ -266,14 +276,14 @@ export function ReportForm(props: {
       <Fieldset legend="Activities, 06:00 to 06:00">
         <ol className="space-y-3">
           {lines.map((l, i) => (
-            <li key={l.key} className={`rounded-md border p-3 ${l.code === "npt" ? "border-red-200 bg-red-50/40" : "border-slate-200"}`}>
+            <li key={l.key} className={`rounded-lg border p-3 md:p-4 ${l.code === "npt" ? "border-red-200 bg-red-50/50" : "border-slate-200 bg-slate-50/50"}`}>
               <div className="mb-2 flex items-center justify-between text-sm">
-                <span className="font-medium">
+                <span className="font-mono font-medium">
                   {l.fromTime}–{l.toTime || "…"}
                   <span className="text-slate-500"> · {formatNumber(lineHours(l))} h</span>
                 </span>
                 {lines.length > 1 && (
-                  <button type="button" onClick={() => removeLine(l.key)} className="text-slate-500 underline hover:text-red-700" aria-label={`Remove line ${i + 1}`}>
+                  <button type="button" onClick={() => removeLine(l.key)} className="-my-2 min-h-11 px-2 text-slate-500 underline hover:text-red-700" aria-label={`Remove line ${i + 1}`}>
                     Remove
                   </button>
                 )}
@@ -318,13 +328,14 @@ export function ReportForm(props: {
             </li>
           ))}
         </ol>
+        <DayBar lines={lines} />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onClick={addLine} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50">
+          <button type="button" onClick={addLine} className="min-h-11 rounded-lg border border-dashed border-slate-300 bg-white px-4 text-sm font-medium hover:border-slate-400 hover:bg-slate-50">
             + Add line
           </button>
           <p
             role="status"
-            className={`rounded-full px-3 py-1 text-sm font-medium ${hours.ok ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}
+            className={`rounded-md px-2.5 py-1 font-mono text-sm font-semibold ${hours.ok ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}
           >
             {formatNumber(hours.totalHours)} of 24 h
             {!hours.ok && (hours.missingHours > 0 ? ` · ${formatNumber(hours.missingHours)} h to go` : " · over 24 h")}
@@ -336,9 +347,12 @@ export function ReportForm(props: {
         <textarea rows={3} maxLength={2000} value={head.remarks} onChange={set("remarks")} className={input} aria-label="Remarks" />
       </Fieldset>
 
-      <button type="submit" disabled={pending} className="w-full rounded-md bg-orange-600 px-4 py-2.5 font-medium text-white hover:bg-orange-700 disabled:opacity-60 sm:w-auto">
-        {pending ? "Saving…" : props.isEdit ? "Save changes" : "Save report"}
-      </button>
+      <div className="sticky bottom-0 z-10 -mx-4 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:flex sm:items-center sm:gap-4 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <button type="submit" disabled={pending} className="min-h-12 w-full rounded-lg bg-orange-600 px-6 text-base font-semibold text-white hover:bg-orange-700 disabled:opacity-60 sm:w-auto">
+          {pending ? "Saving…" : props.isEdit ? "Save changes" : "Save report"}
+        </button>
+        <p className="mt-2 text-center text-xs text-slate-500 sm:mt-0 sm:text-left">Kept on this device first, then sent when there is signal.</p>
+      </div>
     </form>
   );
 }
@@ -374,11 +388,39 @@ function rowsOf(r: ReportInput): Row[] {
   return r.lines.length ? r.lines.map((l) => row(l)) : [row()];
 }
 
+/** The day's 24 hours by activity code, so a gap or overlap shows at a glance. */
+function DayBar({ lines }: { lines: Row[] }) {
+  const byCode = new Map<ActivityCode, number>();
+  for (const l of lines) {
+    const h = lineHours(l);
+    if (h > 0) byCode.set(l.code, (byCode.get(l.code) ?? 0) + h);
+  }
+  const parts = [...byCode].filter(([, h]) => h > 0);
+  if (parts.length === 0) return null;
+  return (
+    <div className="mt-4">
+      <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+        {parts.map(([code, h]) => (
+          <div key={code} className={CODE_COLOUR[code] ?? "bg-slate-400"} style={{ width: `${Math.min(100, (h / 24) * 100)}%` }} />
+        ))}
+      </div>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+        {parts.map(([code, h]) => (
+          <li key={code} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className={`size-2.5 rounded-sm ${CODE_COLOUR[code] ?? "bg-slate-400"}`} />
+            {code === "npt" ? "NPT" : label(code)} <span className="font-mono">{formatNumber(h)} h</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {
   return (
-    <fieldset className="rounded-lg border border-slate-200 bg-white p-4">
-      <legend className="px-1 font-semibold">{legend}</legend>
-      {children}
+    <fieldset className="rounded-xl border border-slate-200 bg-white p-4 md:p-5">
+      <legend className="float-left mb-4 w-full text-base font-semibold">{legend}</legend>
+      <div className="clear-left">{children}</div>
     </fieldset>
   );
 }
@@ -386,7 +428,7 @@ function Fieldset({ legend, children }: { legend: string; children: ReactNode })
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block text-sm">
-      <span className="font-medium text-slate-700">{label}</span>
+      <span className="font-semibold text-slate-700">{label}</span>
       {children}
     </label>
   );

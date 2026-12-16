@@ -18,17 +18,14 @@ export function TubularsNav({
   return (
     <nav
       aria-label="Tubulars screens"
-      className="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200 text-sm"
+      className="mb-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-slate-200/60 p-1 text-sm"
     >
-      <span className="mr-3 self-center font-semibold text-slate-500">
-        Tubulars
-      </span>
       {TABS.map((t) => (
         <Link
           key={t.href}
           href={`/tubulars${t.href}`}
           aria-current={t.href === current ? "page" : undefined}
-          className={`whitespace-nowrap border-b-2 px-3 py-2 ${t.href === current ? "border-orange-600 font-medium text-orange-700" : "border-transparent text-slate-600 hover:text-slate-900"}`}
+          className={`inline-flex min-h-9 items-center whitespace-nowrap rounded-md px-3 ${t.href === current ? "bg-white font-semibold text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
         >
           {t.label}
         </Link>

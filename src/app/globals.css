@@ -1,8 +1,57 @@
 @import "tailwindcss";
 
-/* System fonts: nothing to download, which matters on a rig's connection. */
+/*
+ * "Control room" look: a dark ink rail, a light work surface, one warm accent
+ * for what happened (actuals, primary actions) and blue for what was planned.
+ * The slate and orange ramps are redefined here, so every existing
+ * `slate-*` and `orange-*` class picks the look up without a rewrite.
+ *
+ * Fonts are IBM Plex, served by the app itself (next/font): no third-party
+ * request, and the service worker caches the files with the pages.
+ */
+@theme inline {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-slate-50: #f4f5f7;
+  --color-slate-100: #eef0f3;
+  --color-slate-200: #e3e6eb;
+  --color-slate-300: #d5dae1;
+  --color-slate-400: #9aa4b1;
+  --color-slate-500: #5b6675;
+  --color-slate-600: #3a4553;
+  --color-slate-700: #2a3441;
+  --color-slate-800: #1b2836;
+  --color-slate-900: #16202b;
+  --color-slate-950: #0e1621;
+
+  /* 600 is the accent: white text on it passes 4.5:1. */
+  --color-orange-50: #fff7f1;
+  --color-orange-100: #ffeee3;
+  --color-orange-200: #fcd9c4;
+  --color-orange-300: #f7b48e;
+  --color-orange-400: #f08a55;
+  --color-orange-500: #e2581a;
+  --color-orange-600: #c8430d;
+  --color-orange-700: #a8380b;
+  --color-orange-800: #8a2e0a;
+  --color-orange-900: #6f260a;
+  --color-orange-950: #3d1204;
+
+  --color-ink: #0e1621;
+  --color-ink-raised: #131e2b;
+  --color-ink-hover: #1b2836;
+  --color-ink-line: #263445;
+  --color-ink-muted: #9aa6b4;
+  --color-plan: #2f6fde;
+}
+
+@layer base {
+  /* Figures line up in columns wherever they are set in mono. */
+  .font-mono { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--color-orange-600); outline-offset: 2px; }
 }
 
 @media print {

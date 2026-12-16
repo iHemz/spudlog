@@ -36,16 +36,16 @@ async function WellsList() {
   return (
     <>
       <WarmPages urls={offlineUrls} />
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Wells</h1>
+      <div className="mb-5 flex items-center justify-between gap-2">
+        <h1 className="text-[28px] font-bold tracking-tight">Wells</h1>
         {canWrite && (
-          <Link href="/wells/new" className="rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
+          <Link href="/wells/new" className="inline-flex min-h-10 items-center rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700">
             + New well
           </Link>
         )}
       </div>
       {wells.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
           <p className="font-medium">No wells yet</p>
           <p className="mt-1 text-sm text-slate-500">
             {canWrite
@@ -54,7 +54,7 @@ async function WellsList() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {wells.map((item) => (
             <WellRow key={item.well.id} item={item} />
           ))}
@@ -73,24 +73,27 @@ function WellRow({ item }: { item: WellListItem }) {
 
   return (
     <li>
-      <Link href={`/wells/${well.id}`} className="block px-4 py-3 hover:bg-slate-50">
+      <Link
+        href={`/wells/${well.id}`}
+        className="block h-full rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:border-slate-300 hover:shadow-md"
+      >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <p className="font-medium">{well.name}</p>
+            <p className="text-lg font-semibold">{well.name}</p>
             <p className="text-sm text-slate-500">
               {[well.field, well.rig, `spud ${formatDate(well.spudDate)}`].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs uppercase">{well.status}</span>
+          <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-orange-800">{well.status}</span>
         </div>
         <div
-          className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"
+          className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100"
           role="img"
           aria-label={`${formatNumber(progress * 100)}% of planned TD`}
         >
-          <div className="h-full bg-orange-500" style={{ width: `${progress * 100}%` }} />
+          <div className="h-full rounded-full bg-orange-600" style={{ width: `${progress * 100}%` }} />
         </div>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-slate-600">
           {latest ? (
             <>
               {formatFt(la.currentDepthFt)} of {formatFt(well.plannedTdFt)} · day {la.daysElapsed} of{" "}
