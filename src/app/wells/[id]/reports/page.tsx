@@ -8,6 +8,7 @@ import { dailySummaries } from "@/lib/drilling/history";
 import { formatDate, formatFt, formatHours, formatNumber } from "@/lib/format";
 import { loadWell } from "@/lib/wells/queries";
 import { TableSkeleton } from "@/components/app/Skeletons";
+import { EmptyState } from "@/components/app/EmptyState";
 
 export const metadata: Metadata = { title: "Reports" };
 
@@ -56,12 +57,14 @@ async function Reports({ params }: Pick<PageProps<"/wells/[id]/reports">, "param
       </div>
 
       {days.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-          No daily reports yet.{" "}
-          {canWrite && (
-            <Link href={`/wells/${id}/import`} className="text-orange-700 underline">Import earlier days from a CSV file</Link>
-          )}
-        </p>
+        <EmptyState
+          icon="report"
+          title="No daily reports yet"
+          action={canWrite ? { href: `/wells/${id}/report`, label: "Write today’s report" } : undefined}
+          secondary={canWrite ? { href: `/wells/${id}/import`, label: "Import earlier days from CSV" } : undefined}
+        >
+          Each day&apos;s report appears here with its depth, footage, ROP and NPT.
+        </EmptyState>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">

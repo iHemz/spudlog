@@ -19,6 +19,7 @@ import {
   planStatus,
 } from "@/lib/format";
 import { PlanVsActualChart } from "./PlanVsActualChart";
+import { EmptyState } from "@/components/app/EmptyState";
 
 /**
  * The well dashboard. Everything on it is computed from the DDR rows.
@@ -269,7 +270,12 @@ function SectionStrip({ sections, depthFt, tdFt }: { sections: HoleSection[]; de
 
 /** Horizontal bars as plain HTML: readable on any phone, prints, no JS. */
 function Breakdown({ rows, capitalise }: { rows: NptBreakdownRow[]; capitalise?: boolean }) {
-  if (rows.length === 0) return <p className="text-sm text-slate-500">No NPT logged.</p>;
+  if (rows.length === 0)
+    return (
+      <EmptyState icon="check" title="No NPT logged" compact>
+        Lost time appears here by vendor and cause.
+      </EmptyState>
+    );
   return (
     <ul className="space-y-3.5">
       {rows.map((r) => (
