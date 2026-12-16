@@ -133,3 +133,39 @@ test("keeps the tally on the device offline and sends it when the connection ret
   expect(seen[0].tallies[0].tally.lines).toHaveLength(123);
   expect(seen[0].tallies[0].tally.lines[58].lengthFt).toBe(41.55);
 });
+
+test("spaces out the demo string with the well's 10 ft pup and an 8 ft one to order", async ({ page }) => {
+  const panel = page.getByRole("region", { name: "Space-out" });
+  await expect(panel).toContainText("The string is 18.98 ft short of the hanger.");
+  const best = panel.getByRole("listitem", { name: "Space-out option 1" });
+  await expect(best).toContainText("From Demo-7: 10 ft pup");
+  await expect(best).toContainText("To order (not in the catalogue): 8 ft pup");
+  await expect(panel.getByRole("listitem", { name: "Space-out option 2" })).toContainText("To order (not in the catalogue): 12 ft and 6 ft pups");
+  await expect(best).toContainText("Shoe at 4,999.02 ft, 0.98 ft above target.");
+
+  await best.getByRole("button", { name: "Apply" }).click();
+  await expect(panel).toContainText("Spaced out: the shoe lands 0.98 ft above its target, at 4,999.02 ft.");
+  await expect(page.getByRole("region", { name: "Tally summary" })).toContainText("2 pups");
+  // The pups go just below the top joint.
+  await expect(page.getByLabel("Kind, line 123")).toHaveValue("pup");
+  await expect(page.getByLabel("Length, line 124")).toHaveValue("8");
+  await expect(page.getByLabel("Kind, line 125")).toHaveValue("joint");
+
+  // Measured, the 8 ft pup is 8.3 ft: still within tolerance.
+  await page.getByLabel("Length, line 124").fill("8.3");
+  await expect(panel).toContainText("the shoe lands 0.68 ft above its target");
+});
+
+test("leaves a joint on the rack when the string is too long", async ({ page }) => {
+  await page.getByLabel("Length, line 59").fill("41.55");
+  const panel = page.getByRole("region", { name: "Space-out" });
+  await expect(panel).toContainText("The string is 18.42 ft too long for the hanger.");
+  const best = panel.getByRole("listitem", { name: "Space-out option 1" });
+  await expect(best).toContainText(/Leave out joint \d+/);
+  await best.getByRole("button", { name: "Apply" }).click();
+  await expect(panel).toContainText("Spaced out");
+  await expect(page.getByRole("region", { name: "Tally checks" })).not.toContainText("too long");
+
+  await panel.getByLabel("Space-out tolerance (ft)").fill("0");
+  await expect(panel).not.toContainText("Spaced out");
+});
