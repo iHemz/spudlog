@@ -23,6 +23,7 @@ import {
   type Movement,
   type StockLevel,
 } from "@/lib/tubulars/stock";
+import { EmptyState } from "@/components/app/EmptyState";
 
 export type NeedSection = {
   id: string;
@@ -211,7 +212,10 @@ export function NeedsView(props: {
           Needs by well
         </h2>
         {!rows.length ? (
-          <p className="p-4 text-sm text-slate-500">No needs yet.</p>
+          <EmptyState icon="pipe" title="No needs yet" compact>
+            Add the strings each well will run; shortages against stock show
+            here.
+          </EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

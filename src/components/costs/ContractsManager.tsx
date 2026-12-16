@@ -7,6 +7,7 @@ import { BUCKET_LABELS, COST_BUCKETS, CURRENCIES, type CostBucket, type Currency
 import { checkContract, rateItems, type Contract, type Vendor } from "@/lib/costs/contracts";
 import { formatDate, formatMoney } from "@/lib/format";
 import { inputClass, numberOrNull, primaryButton, secondaryButton } from "./styles";
+import { EmptyState } from "@/components/app/EmptyState";
 
 type Draft = {
   id: string | null;
@@ -126,9 +127,9 @@ export function ContractsManager(props: { wellId: string; vendors: Vendor[]; con
     <div className="space-y-6">
       <section aria-label="Contracts" className="space-y-3">
         {props.contracts.length === 0 && (
-          <p className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
-            No contracts on this well yet. Add each vendor&apos;s rates once; cost lines then pick them up.
-          </p>
+          <EmptyState icon="contract" title="No contracts on this well yet">
+            Add each vendor&apos;s rates once{props.canEdit ? " below" : ""}; cost lines then pick them up.
+          </EmptyState>
         )}
         {props.contracts.map((c) => (
           <article key={c.id} className="rounded-lg border border-slate-200 bg-white p-4">

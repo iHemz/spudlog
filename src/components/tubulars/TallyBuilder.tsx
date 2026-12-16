@@ -42,6 +42,7 @@ import {
   type TallyLineInput,
 } from "@/lib/tubulars/tally";
 import { TableSkeleton } from "@/components/app/Skeletons";
+import { EmptyState } from "@/components/app/EmptyState";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 const newId = () => crypto.randomUUID();
@@ -630,10 +631,10 @@ export function TallyBuilder(props: {
           </span>
         </h2>
         {rows.length === 0 ? (
-          <p className="p-4 text-sm text-slate-500">
-            No lines yet. Start with the float shoe, then the shoe track joints
-            and the float collar.
-          </p>
+          <EmptyState icon="tally" title="No lines yet" compact>
+            Start with the float shoe, then the shoe track joints and the float
+            collar.
+          </EmptyState>
         ) : (
           <ol className="divide-y divide-slate-100">
             {summary.rows.map((r, i) => {

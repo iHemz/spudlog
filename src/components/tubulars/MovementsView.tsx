@@ -27,6 +27,7 @@ import {
   type MovementKind,
   type StockLevel,
 } from "@/lib/tubulars/stock";
+import { EmptyState } from "@/components/app/EmptyState";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 /** Kinds the form records; runs come from tallies. */
@@ -231,9 +232,15 @@ export function MovementsView(props: {
         >
           <h2 className="mb-3 font-semibold">Record a movement</h2>
           {props.items.length === 0 ? (
-            <p className="text-sm text-slate-500">
-              Add items to the catalogue first, or import your stock sheet.
-            </p>
+            <EmptyState
+              icon="pipe"
+              title="Nothing to move yet"
+              compact
+              action={{ href: "/tubulars/import", label: "Import your stock sheet" }}
+              secondary={{ href: "/tubulars/catalogue", label: "Add items to the catalogue" }}
+            >
+              Movements need items to move.
+            </EmptyState>
           ) : (
             <>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -441,9 +448,10 @@ export function MovementsView(props: {
           </label>
         </div>
         {props.movements.length === 0 ? (
-          <p className="p-6 text-center text-sm text-slate-500">
-            No movements yet.
-          </p>
+          <EmptyState icon="move" title="No movements yet" compact>
+            Receipts, transfers to wells and returns to vendors appear here,
+            newest first.
+          </EmptyState>
         ) : (
           <ul className="divide-y divide-slate-100">
             {log.map((m) => (

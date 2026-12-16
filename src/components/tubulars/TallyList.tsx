@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { plural } from "@/lib/tubulars/stock";
 import { summarise, type Tally } from "@/lib/tubulars/tally";
+import { EmptyState } from "@/components/app/EmptyState";
 
 const ft2 = (n: number) =>
   `${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ft`;
@@ -15,7 +16,12 @@ export function TallyList({
   wellNames?: Map<string, string>;
 }) {
   if (!tallies.length)
-    return <p className="p-4 text-sm text-slate-500">No tallies yet.</p>;
+    return (
+      <EmptyState icon="tally" title="No tallies yet" compact>
+        Each running tally appears here with its pieces, length and whether
+        it has been run.
+      </EmptyState>
+    );
   return (
     <ul className="divide-y divide-slate-100">
       {tallies.map((t) => {

@@ -50,9 +50,28 @@ async function Well({ params }: { params: PageProps<"/wells/[id]">["params"] }) 
         )}
       </div>
       {data.reports.length === 0 && (
-        <p className="mb-4 rounded-lg border border-blue-100 bg-blue-50 px-3.5 py-2.5 text-sm text-blue-900">
-          No daily reports yet. The chart shows the plan; actual depth appears as reports come in.
-        </p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3.5 text-sm text-blue-900">
+          <p>
+            <span className="font-semibold">No daily reports yet.</span> The chart shows the plan; actual depth
+            appears as reports come in.
+          </p>
+          {canWrite && (
+            <span className="flex flex-wrap gap-2">
+              <Link
+                href={`/wells/${id}/report`}
+                className="inline-flex min-h-10 items-center rounded-lg bg-orange-600 px-4 font-semibold text-white hover:bg-orange-700"
+              >
+                Write the first report
+              </Link>
+              <Link
+                href={`/wells/${id}/import`}
+                className="inline-flex min-h-10 items-center rounded-lg border border-blue-200 bg-white px-4 font-medium text-blue-900 hover:bg-blue-100"
+              >
+                Import earlier days
+              </Link>
+            </span>
+          )}
+        </div>
       )}
       <WellDashboard
         data={data}

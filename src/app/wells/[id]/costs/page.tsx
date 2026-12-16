@@ -15,6 +15,7 @@ import {
 } from "@/lib/wells/costs";
 import { loadWell } from "@/lib/wells/queries";
 import { TableSkeleton } from "@/components/app/Skeletons";
+import { EmptyState } from "@/components/app/EmptyState";
 
 export const metadata: Metadata = { title: "Costs" };
 
@@ -88,14 +89,15 @@ async function Costs({
       </div>
 
       {afe.lines.length === 0 && lines.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="font-medium">No AFE yet</p>
-          <p className="mt-1 text-sm text-slate-500">
-            {canEdit
-              ? "Enter the approved budget, or paste it from Excel. Costs are tracked against it."
-              : "The approved budget will appear here once it's entered."}
-          </p>
-        </div>
+        <EmptyState
+          icon="cost"
+          title="No AFE yet"
+          action={canEdit ? { href: `/wells/${id}/costs/afe`, label: "Enter the AFE" } : undefined}
+        >
+          {canEdit
+            ? "Enter the approved budget, or paste it from Excel. Every cost is then tracked against it."
+            : "The approved budget will appear here once it's entered."}
+        </EmptyState>
       ) : (
         <CostDashboardView
           wellId={id}

@@ -9,6 +9,7 @@ import { lookahead } from "@/lib/drilling/calc";
 import { formatDate, formatFt, formatNumber, planStatus } from "@/lib/format";
 import { listWells, type WellListItem } from "@/lib/wells/queries";
 import { CardGridSkeleton } from "@/components/app/Skeletons";
+import { EmptyState } from "@/components/app/EmptyState";
 
 export const metadata: Metadata = { title: "Wells" };
 
@@ -46,14 +47,16 @@ async function WellsList() {
         )}
       </div>
       {wells.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <p className="font-medium">No wells yet</p>
-          <p className="mt-1 text-sm text-slate-500">
-            {canWrite
-              ? "Create a well and paste its plan from Excel to get started."
-              : "Wells your team sets up will appear here."}
-          </p>
-        </div>
+        <EmptyState
+          icon="well"
+          title="No wells yet"
+          action={canWrite ? { href: "/wells/new", label: "+ Create your first well" } : undefined}
+          secondary={{ href: "/demo", label: "See the demo well" }}
+        >
+          {canWrite
+            ? "Add a well and paste its depth plan from Excel. Daily reports, NPT and the planned vs actual chart build from there."
+            : "Wells your team sets up will appear here."}
+        </EmptyState>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {wells.map((item) => (

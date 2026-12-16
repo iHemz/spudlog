@@ -9,6 +9,7 @@ import { checkCostLine, COST_STATUSES, lineAmount, lineLabel, STATUS_LABELS, typ
 import type { HoleSection } from "@/lib/drilling/types";
 import { formatDate, formatInches, formatMoney, formatNumber, formatQuantity } from "@/lib/format";
 import { inputClass, numberOrNull, primaryButton, secondaryButton } from "./styles";
+import { EmptyState } from "@/components/app/EmptyState";
 
 type Draft = {
   costDate: string;
@@ -334,9 +335,21 @@ export function CostLinesView(props: {
       )}
 
       {shown.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
-          {props.lines.length ? "No cost lines match these filters." : "No costs recorded yet."}
-        </p>
+        props.lines.length ? (
+          <EmptyState icon="search" title="No cost lines match these filters">
+            Clear a filter to see more.
+          </EmptyState>
+        ) : (
+          <EmptyState
+            icon="cost"
+            title="No costs recorded yet"
+            action={props.canEdit ? { href: `/wells/${props.wellId}/costs/fill`, label: "Fill from daily reports" } : undefined}
+            secondary={props.canEdit ? { href: `/wells/${props.wellId}/costs/import`, label: "Import a vendor statement" } : undefined}
+          >
+            Rig and service day rates can be filled from the reports; tickets and one-offs come from statements or a line
+            added by hand.
+          </EmptyState>
+        )
       ) : (
         <div className="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-sm">

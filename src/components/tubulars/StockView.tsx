@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { inputClass } from "@/components/costs/styles";
 import { formatFt } from "@/lib/format";
@@ -18,6 +17,7 @@ import {
   type Location,
   type StockLevel,
 } from "@/lib/tubulars/stock";
+import { EmptyState } from "@/components/app/EmptyState";
 
 /** Joints and length of each item at each location, with low and below-zero flags. */
 export function StockView(props: {
@@ -54,21 +54,15 @@ export function StockView(props: {
 
   if (!rows.length) {
     return (
-      <p className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
-        No stock recorded yet.{" "}
-        {props.links && (
-          <>
-            <Link href={props.links.import} className="underline">
-              Import your stock sheet
-            </Link>{" "}
-            or{" "}
-            <Link href={props.links.movements} className="underline">
-              record a receipt
-            </Link>
-            .
-          </>
-        )}
-      </p>
+      <EmptyState
+        icon="pipe"
+        title="No stock recorded yet"
+        action={props.links ? { href: props.links.import, label: "Import your stock sheet" } : undefined}
+        secondary={props.links ? { href: props.links.movements, label: "Record a receipt" } : undefined}
+      >
+        Joints and length per item, in each yard, at each well and with
+        vendors, counted from every movement.
+      </EmptyState>
     );
   }
 

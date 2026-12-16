@@ -24,6 +24,7 @@ import {
   type ItemType,
   type PipeRange,
 } from "@/lib/tubulars/items";
+import { EmptyState } from "@/components/app/EmptyState";
 
 type Draft = {
   id: string | null;
@@ -400,10 +401,10 @@ export function ItemCatalogue({
           </label>
         </div>
         {items.length === 0 ? (
-          <p className="p-6 text-center text-sm text-slate-500">
-            No items yet. Add the casing and tubing you keep, one line per size,
-            weight, grade and connection.
-          </p>
+          <EmptyState icon="pipe" title="No items yet" compact>
+            Add the casing and tubing you keep, one line per size, weight, grade
+            and connection.
+          </EmptyState>
         ) : (
           <ul className="divide-y divide-slate-100">
             {shown.map((i) => (
