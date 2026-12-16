@@ -169,3 +169,123 @@ test("leaves a joint on the rack when the string is too long", async ({ page }) 
   await panel.getByLabel("Space-out tolerance (ft)").fill("0");
   await expect(panel).not.toContainText("Spaced out");
 });
+
+test("a refusal from the server is shown and flagged, and the badge links back to the tally", async ({
+  page,
+}) => {
+  await page.route(SYNC, async (route) => {
+    const body = route.request().postDataJSON() as SyncBody;
+    await route.fulfill({
+      json: {
+        results: body.tallies.map((t) => ({
+          id: t.tally.id,
+          status: "rejected",
+          errors: ["This tally has been run: reopen it to change it."],
+        })),
+      },
+    });
+  });
+  await page.getByRole("button", { name: "Save tally" }).click();
+  await expect(
+    page.getByRole("region", { name: "Tally checks" }),
+  ).toContainText("This tally has been run: reopen it to change it.");
+  const badge = page.getByRole("button", { name: "1 needs attention" });
+  await expect(badge).toBeVisible();
+  await badge.click();
+  const link = page.getByRole("link", {
+    name: 'Demo-7 · Tally: 9-5/8" intermediate casing',
+  });
+  await expect(link).toHaveAttribute(
+    "href",
+    /\/wells\/[0-9a-f-]{36}\/tally\?id=00000000-0000-4000-c000-000000000001$/,
+  );
+  await expect(page.getByText("Refused by the server")).toBeVisible();
+});
+
+test("a newer edit from someone else wins, and says so", async ({ page }) => {
+  await page.route(SYNC, async (route) => {
+    const body = route.request().postDataJSON() as SyncBody;
+    await route.fulfill({
+      json: {
+        results: body.tallies.map((t) => ({
+          id: t.tally.id,
+          status: "conflict",
+        })),
+      },
+    });
+  });
+  await page.getByRole("button", { name: "Save tally" }).click();
+  await expect(
+    page.getByRole("region", { name: "Tally checks" }),
+  ).toContainText("Someone saved a newer version of this tally");
+});
+
+test("errors block saving and keeping the tally; warnings don't", async ({
+  page,
+}) => {
+  await page.getByLabel("Hanger depth (ft)").fill("6000");
+  await expect(
+    page.getByRole("region", { name: "Tally checks" }),
+  ).toContainText("The hanger must be shallower than the shoe.");
+  await expect(page.getByRole("button", { name: "Save tally" })).toBeDisabled();
+  await expect(
+    page.getByRole("region", { name: "Tally summary" }),
+  ).toContainText("Not kept on the device until the errors below are fixed.");
+  await page.getByLabel("Hanger depth (ft)").fill("0");
+  // Only warnings left (joint 57, joint 88): it can be saved.
+  await expect(page.getByRole("button", { name: "Save tally" })).toBeEnabled();
+});
+
+test("marking as run waits for every joint's item", async ({ page }) => {
+  const run = page.getByRole("region", { name: "Save and run" });
+  await expect(run).toContainText(
+    "Before marking it as run: Choose the item for joint 88 first.",
+  );
+  await expect(run.getByRole("button", { name: "Mark as run" })).toBeDisabled();
+  // Joint 88 is line 90.
+  await page
+    .getByLabel("Item, line 90")
+    .selectOption({ label: '9-5/8" 47 lb/ft L80 BTC casing, R3' });
+  await expect(run).not.toContainText("Before marking it as run");
+  await expect(run.getByRole("button", { name: "Mark as run" })).toBeEnabled();
+  await expect(run).toContainText(
+    'takes 1 × 9-5/8" BTC float shoe, 121 × 9-5/8" 47 lb/ft L80 BTC casing, R3, 1 × 9-5/8" BTC float collar',
+  );
+});
+
+test("a tally that isn't on this device or the server says so", async ({
+  page,
+}) => {
+  await page.goto(
+    "/dev/tubulars/tally?id=00000000-0000-4000-c000-0000000000ff",
+  );
+  await expect(
+    page.getByText("This tally isn't saved on this device"),
+  ).toBeVisible();
+});
+
+test("on a phone, tapping an input doesn't zoom and the line buttons are big enough for gloves", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "phone only");
+  // iOS zooms the page into any input with text under 16 px.
+  const small = await page.evaluate(
+    () =>
+      [
+        ...document.querySelectorAll(
+          "input:not([type=checkbox]):not([type=file]), select, textarea",
+        ),
+      ].filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16).length,
+  );
+  expect(small).toBe(0);
+  for (const name of ["Move line 2 up", "Move line 2 down", "Remove line 2"]) {
+    const box = (await page
+      .getByRole("button", { name, exact: true })
+      .boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(40);
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
+});

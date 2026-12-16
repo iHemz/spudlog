@@ -47,6 +47,9 @@ const newId = () => crypto.randomUUID();
 const ft2 = (n: number) =>
   `${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ft`;
 const AUTOSAVE_MS = 800;
+/** Reorder and remove: 40 px square on a phone, for gloved hands; compact from sm up. */
+const LINE_BUTTON =
+  "flex min-h-10 min-w-10 items-center justify-center rounded border border-slate-300 sm:min-h-0 sm:min-w-0 sm:px-2 sm:py-1";
 
 type Row = Omit<TallyLineInput, "lengthFt"> & { length: string };
 type Head = {
@@ -638,7 +641,7 @@ export function TallyBuilder(props: {
               return (
                 <li
                   key={row.id}
-                  className="grid grid-cols-[2.5rem_1fr_auto] items-start gap-x-2 gap-y-1 px-3 py-2 text-sm"
+                  className="grid grid-cols-[1.75rem_1fr_auto] sm:grid-cols-[2.5rem_1fr_auto] items-start gap-x-2 gap-y-1 px-3 py-2 text-sm"
                   aria-label={`Line ${r.position}`}
                 >
                   <span className="pt-1.5 text-slate-500">{r.position}</span>
@@ -651,7 +654,7 @@ export function TallyBuilder(props: {
                         }
                         disabled={!editable}
                         aria-label={`Kind, line ${r.position}`}
-                        className="rounded border border-slate-300 bg-white px-1 py-1 text-sm"
+                        className="rounded border border-slate-300 bg-white px-1 py-1 text-base sm:text-sm"
                       >
                         {LINE_KINDS.map((k) => (
                           <option key={k} value={k}>
@@ -668,7 +671,7 @@ export function TallyBuilder(props: {
                           disabled={!editable}
                           aria-label={`Joint number, line ${r.position}`}
                           placeholder="No."
-                          className="w-16 rounded border border-slate-300 px-2 py-1"
+                          className="w-14 rounded border border-slate-300 px-2 py-1 text-base sm:w-16 sm:text-sm"
                         />
                       )}
                       <input
@@ -679,7 +682,7 @@ export function TallyBuilder(props: {
                         disabled={!editable}
                         inputMode="decimal"
                         aria-label={`Length, line ${r.position}`}
-                        className="w-24 rounded border border-slate-300 px-2 py-1 text-right"
+                        className="w-20 rounded border border-slate-300 px-2 py-1 text-right text-base sm:w-24 sm:text-sm"
                       />
                       <span className="text-slate-500">ft</span>
                     </div>
@@ -690,7 +693,7 @@ export function TallyBuilder(props: {
                       }
                       disabled={!editable}
                       aria-label={`Item, line ${r.position}`}
-                      className="block w-full truncate rounded border border-slate-300 bg-white px-1 py-1 text-sm"
+                      className="block w-full truncate rounded border border-slate-300 bg-white px-1 py-1 text-base sm:text-sm"
                     >
                       <option value="">
                         {itemName.size
@@ -718,7 +721,7 @@ export function TallyBuilder(props: {
                     <div className="flex gap-1">
                       <button
                         type="button"
-                        className="rounded border border-slate-300 px-2 py-1"
+                        className={LINE_BUTTON}
                         aria-label={`Move line ${r.position} up`}
                         onClick={() => (
                           change(),
@@ -730,7 +733,7 @@ export function TallyBuilder(props: {
                       </button>
                       <button
                         type="button"
-                        className="rounded border border-slate-300 px-2 py-1"
+                        className={LINE_BUTTON}
                         aria-label={`Move line ${r.position} down`}
                         onClick={() => (
                           change(),
@@ -742,7 +745,7 @@ export function TallyBuilder(props: {
                       </button>
                       <button
                         type="button"
-                        className="rounded border border-slate-300 px-2 py-1 text-red-700"
+                        className={`${LINE_BUTTON} text-red-700`}
                         aria-label={`Remove line ${r.position}`}
                         onClick={() => (
                           change(),
@@ -841,7 +844,7 @@ export function TallyBuilder(props: {
               onChange={(e) => setTolerance(e.target.value)}
               inputMode="decimal"
               aria-label="Space-out tolerance (ft)"
-              className="w-16 rounded border border-slate-300 px-2 py-1 text-right"
+              className="w-16 rounded border border-slate-300 px-2 py-1 text-right text-base sm:text-sm"
             />
             <span className="text-slate-600">ft above target</span>
           </label>

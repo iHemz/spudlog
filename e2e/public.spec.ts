@@ -33,6 +33,12 @@ test("the team page needs a signed-in member", async ({ page }) => {
   await expect(page).toHaveURL(/\/login/);
 });
 
+// Without a database (as here) the proxy sends app pages to /login, which explains.
+test("the pipe pages need a signed-in member", async ({ page }) => {
+  await page.goto("/tubulars/needs");
+  await expect(page).toHaveURL(/\/login/);
+});
+
 // Service workers are blocked in this spec, as in a private tab or with website data blocked.
 test("the offline check says so when the offline helper can't run", async ({ page }) => {
   await page.goto("/dev/links");

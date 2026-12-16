@@ -247,7 +247,7 @@ export function NeedsView(props: {
                           {props.canEdit && (
                             <button
                               type="button"
-                              className="underline hover:text-red-700 print:hidden"
+                              className="px-1 py-2 underline hover:text-red-700 print:hidden"
                               disabled={pending}
                               onClick={() => remove(n)}
                               aria-label={`Remove the need for ${n.jointsNeeded} joints`}

@@ -85,7 +85,7 @@ Wednesday 6 January 2027.
 | 3 · Mon 28 Dec | ✅ Tally builder: add, reorder and measure joints, depth of each line from the shoe, float collar depth, left to run; shoe, collar, length and stock checks; kept on the device and synced through the outbox; mark as run (off the well's stock) and reopen. Apply migration `20261222000000_save_tally.sql` |
 | 4 · Tue 29 Dec | ✅ Space-out in the tally builder: up to three ways to land the string at the hanger with the shoe within a tolerance above target (2 ft by default), using the well's matching pups first, then standard API pup lengths to order, and leaving joints on the rack when it is too long; Apply puts the pups below the top joint. No migration |
 | 5 · Mon 4 Jan | ✅ Needs by well and section (with a suggestion from the section depth), covered by what is at the well and what has been run; shortages to order and what to send from the yards; Excel workbooks for stock (stock, shortages, needs, movements) and for each tally; printable tally sheet; demo pipe data in `pnpm db:seed` and on the public `/demo/tubulars`. No migration |
-| 6 · Wed 6 Jan | Browser tests of the tally builder, phone check, deploy, note to Victor drafted |
+| 6 · Wed 6 Jan | ✅ Browser tests of the tally builder (server refusal and conflict, blocking errors, run blockers, missing tally); phone pass (16 px inputs so iOS doesn't zoom, 40 px line buttons); `/tubulars` now behind sign-in in the proxy; live check of days 1–5; note to Victor drafted |
 
 Questions for Victor on tubulars: how his team names OCTG items today and what made the old
 tracker messy; whether the tally is in feet, with or without thread loss, and who measures it;

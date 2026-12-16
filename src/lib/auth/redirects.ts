@@ -1,5 +1,5 @@
 /** Routes that need a signed-in user. Everything else (home, /demo, /login) is public. */
-export const PROTECTED_PREFIXES = ["/wells", "/onboarding", "/team"] as const;
+export const PROTECTED_PREFIXES = ["/wells", "/onboarding", "/team", "/tubulars"] as const;
 
 export const HOME_AFTER_SIGN_IN = "/wells";
 
