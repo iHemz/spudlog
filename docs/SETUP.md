@@ -93,6 +93,49 @@ is on Vercel, so records are added under **Vercel → Domains → williamsab.dev
 5. **Supabase → Authentication → Rate Limits:** emails per hour defaults to 30 with custom
    SMTP. Keep it at or under Resend's 100 a day.
 
+6. **Supabase → Authentication → Emails → Templates:** Spudlog sends two of them. Replace
+   Supabase's default wording with the text below. Keep `{{ .ConfirmationURL }}` as it is:
+   the app's `/auth/confirm` page expects that link.
+
+   **Confirm signup.** Subject: `Confirm your Spudlog account`
+
+   ```html
+   <h2 style="font-family:sans-serif">Confirm your Spudlog account</h2>
+   <p style="font-family:sans-serif">Someone signed up for Spudlog with {{ .Email }}.
+   If it was you, confirm your email to finish setting up your account.</p>
+   <p><a href="{{ .ConfirmationURL }}"
+     style="font-family:sans-serif;background:#ea580c;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">
+     Confirm my email</a></p>
+   <p style="font-family:sans-serif;color:#64748b;font-size:13px">If you didn't sign up,
+   ignore this email. No account is created until the link is used.</p>
+   ```
+
+   **Magic Link.** Subject: `Your Spudlog sign-in link`
+
+   ```html
+   <h2 style="font-family:sans-serif">Sign in to Spudlog</h2>
+   <p style="font-family:sans-serif">Use this link to sign in as {{ .Email }}.
+   It works once and expires after an hour.</p>
+   <p><a href="{{ .ConfirmationURL }}"
+     style="font-family:sans-serif;background:#ea580c;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">
+     Sign in</a></p>
+   <p style="font-family:sans-serif;color:#64748b;font-size:13px">If you didn't ask to
+   sign in, ignore this email. Nobody can get in without the link.</p>
+   ```
+
+   The other templates (invite, change email, reset password) are not used: colleagues join
+   by an invite link from the app, and there is no password reset yet.
+7. **Test it.** On the live site, create an account with an email address you can open
+   (a second address of your own works). Check that:
+   - the email arrives within a minute, from `Spudlog <no-reply@williamsab.dev>`, and not
+     in spam
+   - the button opens `https://spudlog.williamsab.dev` and lands on **Set up your company**
+   - **Resend → Emails** lists it as delivered
+
+   Then sign out and use **Email me a link** on the login page to check the magic link the
+   same way. If an email doesn't arrive, **Supabase → Logs → Auth** shows the SMTP error.
+   The test account can be deleted under **Supabase → Authentication → Users**.
+
 ### Receiving mail at the domain
 
 Resend only sends. For an address such as `spudlog@williamsab.dev` to reach a personal inbox,
