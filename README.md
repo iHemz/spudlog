@@ -1,99 +1,129 @@
 # Spudlog
 
-**The daily drilling report, without the Excel workbook.**
+The daily drilling report, without the Excel workbook.
 
-Spudlog replaces the workbooks a well engineering team uses to track a well day by day. The
-wellsite engineer files the daily drilling report (DDR) on a phone in under ten minutes, even
-offline. The office sees planned vs actual depth, NPT by vendor and category, ROP by section and
-a projected finish date, all computed from those reports with no manual charting. The cost
-controller tracks spend against the AFE: costs filled from the same reports, vendor statements
-checked against contracts and the DDR, and an estimated final cost.
+## Links
 
-**Live demo:** [spudlog.williamsab.dev/demo](https://spudlog.williamsab.dev/demo) shows a
-fictional 9,500 ft land well, 14 days in, 1.6 days behind plan, and
-[its costs](https://spudlog.williamsab.dev/demo/costs) against a ₦2.76 bn AFE. No login needed.
+- Live demo, no sign-up: [spudlog.williamsab.dev/demo](https://spudlog.williamsab.dev/demo)
+- The app: [spudlog.williamsab.dev](https://spudlog.williamsab.dev)
 
-> Status: v1 in pilot, with the AFE cost tracker (the first v2 module) ready to try. Wells and
-> plans, the DDR form (offline included), the dashboard, history, printable DDRs, Excel export,
-> CSV import, team invites and costs are done. See [docs/ROADMAP.md](docs/ROADMAP.md).
+## Screenshots
 
-![Well dashboard: depth, days behind plan, projected finish, NPT, and the planned vs actual depth curve](docs/screenshots/dashboard.png)
+The demo well's dashboard: depth, days behind plan, projected finish, NPT and planned vs actual depth.
 
-| The DDR on a phone, NPT logged inline | The printed DDR |
-| --- | --- |
-| ![Daily report form on a phone, with an NPT line and its cause and vendor](docs/screenshots/report-form-phone.png) | ![Printable A4 daily drilling report](docs/screenshots/daily-report.png) |
+![Well dashboard with depth, days behind plan, projected finish, NPT and the planned vs actual depth chart](docs/screenshots/dashboard.png)
 
-## How the wellsite works offline
+A daily drilling report, laid out for printing.
 
-The report is written to the phone (IndexedDB) before anything is sent, then synced to
-`POST /api/v1/sync/reports` when there is signal; a replay is harmless and an older edit never
-overwrites a newer one. A service worker keeps the app and each well's report form on the
-phone, so it opens with no signal at all. Details: [ADR-005](docs/DECISIONS.md).
+![Printable daily drilling report with depth, footage, ROP, NPT and the day's activity lines](docs/screenshots/daily-report.png)
 
-## What it does (v1)
+Costs against the AFE, with flags for what needs attention.
 
-| Feature | Fallback when something fails |
-| --- | --- |
-| Wells, hole sections and the planned days-vs-depth curve | Paste the plan from Excel |
-| Daily drilling report with activity lines and a 24-hour check | Saved on the device, synced later; CSV import |
-| NPT log by category and vendor | NPT as a DDR line, reclassified later |
-| Planned vs actual chart | The same numbers as a table; Excel export |
-| NPT and ROP views | Sortable tables |
-| Lookahead finish date | The plan's date, labelled, when data is thin |
-| Excel export and printable DDR | CSV; print the page |
-| AFE by bucket and hole section, naira or dollars | Paste it from Excel |
-| Contracts and cost lines; vendor statements | CSV import, checked row by row |
-| Costs filled from the DDRs (day rate, standby, zero rate) | Enter the line by hand |
-| Spend vs AFE with overrun flags; ticket check | Excel export; printable cost report |
-| Cash plan and estimated final cost | The same numbers as a table |
+![Cost dashboard with spend against the AFE, warnings and spend by bucket](docs/screenshots/costs.png)
+
+A running tally for the intermediate casing, with each joint's depth.
+
+![Running tally with target shoe, float collar, left to run and the depth of every joint](docs/screenshots/tubulars.png)
+
+## The problem
+
+Drilling teams track the daily drilling report (DDR), lost time (NPT), costs and casing pipe in Excel workbooks. One person usually keeps them up to date and builds the charts by hand. The office often waits a day for numbers, and every copy of the workbook is a little different.
+
+## What it does
+
+**Drilling**
+
+- Daily drilling report entered on a phone, with no signal if need be. It syncs when there is signal.
+- Planned vs actual depth, from the reports.
+- NPT by vendor and by cause.
+- ROP by hole section.
+- Projected finish date from progress so far.
+- Report history, a printable DDR (save it as a PDF from the browser) and an Excel export.
+- Import earlier reports from CSV.
+
+**Costs**
+
+- AFE by bucket and hole section, in naira or dollars. Paste it from Excel.
+- Vendors, contracts and rates. Costs filled from the DDRs at day rate or standby.
+- Spend against the AFE, with flags when a bucket passes the warning level or goes over.
+- Ticket check: vendor statements checked against the contract and the DDR.
+- Cash plan by month and an estimated final cost.
+- Excel export and a printable cost report.
+
+**Pipe**
+
+- Item catalogue for casing, tubing and accessories.
+- Stock by location, worked out from receipts, transfers, returns, rejected joints and joints run. Import the yard's stock sheet.
+- Each well's needs, with a shortage list of what to send and what to order.
+- Running tally on a phone, offline too, with each joint's depth, the float collar and what is left to run.
+- Space-out options to land the string at the hanger.
+- Excel export of stock and of each tally, and a printable tally sheet.
+
+**Team**
+
+- Invite colleagues by link. Roles for admins, engineers, cost controllers, materials staff and viewers.
+
+## Fallbacks
+
+- No signal at the wellsite: reports and tallies are saved on the phone and sent later.
+- Sync sent twice: it is harmless, and an older edit never overwrites a newer one.
+- Reports kept outside Spudlog: import them from CSV.
+- AFE, stock sheet or vendor statement in Excel: paste or import it, checked row by row before saving.
+- A chart that is hard to read: every chart has a table of the same numbers.
+- Too little data for a forecast: the plan's finish date is shown, and labelled as such.
+- A cost missing from the DDRs: enter the line by hand.
+- Anything you need outside the app: export to Excel, or print the page.
 
 ## Stack
 
-Next.js 16 (App Router) · TypeScript · Tailwind · Supabase (Postgres, Auth, Row Level
-Security) · Recharts · SheetJS · IndexedDB + a service worker · Vitest · Playwright · Vercel.
-Runs entirely on free tiers.
+- Next.js 16.5 (App Router), React 19.3 and TypeScript 5
+- Tailwind CSS 4.3
+- Supabase: Postgres, Auth and Row Level Security (supabase-js 2.120)
+- Recharts 3.11 for charts
+- SheetJS 0.20 for Excel import and export
+- Zod 4 for input checks
+- IndexedDB and a service worker for offline use
+- Vitest 5 and PGlite 0.6 for unit and database tests, Playwright 1.66 for browser tests
+- Hosted on Vercel. It runs on free tiers.
 
-Why these, and why REST rather than GraphQL, gRPC or tRPC: [docs/DECISIONS.md](docs/DECISIONS.md).
+## Run it locally
 
-## Run it
+You need Node 22 or later and pnpm.
 
-Needs Node 22+ and pnpm.
+1. Install:
 
-```bash
-pnpm install
-pnpm dev            # http://localhost:3000, the demo works with no setup
-pnpm test           # calculations, parsers, and the schema in an in-process Postgres
-pnpm check          # typecheck, lint, test, build
-pnpm e2e            # browser tests on desktop and phone (after pnpm build)
-```
+   ```bash
+   pnpm install
+   ```
 
-Sign-in and real wells need a free Supabase project: follow [docs/SETUP.md](docs/SETUP.md)
-(about 10 minutes). Then `pnpm db:seed you@example.com` loads the demo well and its costs into it.
+2. Start the app. The demo pages work with no setup:
 
-## Layout
+   ```bash
+   pnpm dev
+   ```
 
-```
-src/lib/drilling/      Domain: types, calculations, DDR checks, imports, demo well (pure TS, tested)
-src/lib/costs/         Costs: AFE, contracts, fill from DDRs, ticket check, cash plan (pure TS, tested)
-src/lib/tubulars/      Tubulars: pipe catalogue and data checks; stock and tallies to come (pure TS, tested)
-src/lib/offline/       Device outbox and sync
-src/components/        React components by feature
-src/app/               Routes: pages, /demo, /api/v1, /dev (test playground, off in production)
-e2e/                   Playwright tests
-public/sw.js           Service worker
-supabase/migrations/   Schema, Row Level Security, RPCs
-scripts/               Seed script
-docs/                  Analysis, architecture, decisions, roadmap
-```
+   Open http://localhost:3000/demo.
 
-## Docs
+3. For sign-in and real wells, create a free Supabase project. Follow [docs/SETUP.md](docs/SETUP.md), which takes about 10 minutes. It covers running the migrations in `supabase/migrations/`.
+4. Copy `.env.example` to `.env.local` and fill in the values from your Supabase project.
+5. Load the demo company and make your account its admin:
 
-- [Systems analysis](docs/ANALYSIS.md): problem, stakeholders, requirements, feasibility, gaps in the scope
-- [Architecture](docs/ARCHITECTURE.md): containers, data model, algorithms, offline sync, cost, security, scaling
-- [Decisions](docs/DECISIONS.md): the ADRs
-- [Roadmap](docs/ROADMAP.md): plan to v1 and beyond
-- [Setup](docs/SETUP.md): creating the Supabase project and email sending
-- [Pilot guide](docs/PILOT.md): for a team trying Spudlog on a real well
-- [Comparison](docs/COMPARISON.md): v1 against OpenWells and similar suites, and what it means for v2
+   ```bash
+   pnpm db:seed you@example.com
+   ```
 
-The README screenshots are regenerated with `scripts/screenshots.mts`.
+6. Run the checks:
+
+   ```bash
+   pnpm test     # unit tests and the schema in an in-process Postgres
+   pnpm check    # typecheck, lint, tests and build
+   pnpm build && pnpm e2e    # browser tests on a desktop and a phone
+   ```
+
+## Status
+
+An early version, built by Williams Balogun. Feedback from drilling and well engineers is welcome. Get in touch through [williamsab.dev](https://williamsab.dev). Design notes, decisions and the roadmap are in [docs/](docs/).
+
+## License
+
+All rights reserved. See [LICENSE](LICENSE).

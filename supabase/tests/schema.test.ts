@@ -137,6 +137,17 @@ describe("privileges", () => {
     }
   });
 
+  it("lets signed-out visitors run none of the helper functions", async () => {
+    await db.exec("set role anon;");
+    try {
+      for (const fn of ["current_company_id()", "current_app_role()", "can_write()", "is_cost_bucket('rig')"]) {
+        await expect(db.query(`select public.${fn}`)).rejects.toThrow(/permission denied/);
+      }
+    } finally {
+      await db.exec("reset role;");
+    }
+  });
+
   it("lets the secret key's role read everything", async () => {
     await db.exec("set role service_role;");
     try {
