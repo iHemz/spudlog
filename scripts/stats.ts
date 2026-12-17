@@ -3,7 +3,7 @@
  * DDRs filed every day, by whom, and how many waited offline before syncing.
  *
  *   pnpm db:stats                 # every company except the demo one
- *   pnpm db:stats Matrix          # companies whose name contains "Matrix"
+ *   pnpm db:stats Demo            # companies whose name contains "Demo"
  *
  * Reads only. Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY, like the
  * seed script; the output names users, so keep it on your machine.

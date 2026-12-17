@@ -122,7 +122,7 @@ You need Node 22 or later and pnpm.
 
 ## Status
 
-An early version, built by Williams Balogun. Feedback from drilling and well engineers is welcome. Get in touch through [williamsab.dev](https://williamsab.dev). Design notes, decisions and the roadmap are in [docs/](docs/).
+An early version, built by Williams Balogun. Feedback from drilling and well engineers is welcome. Get in touch through [williamsab.dev](https://williamsab.dev). Design notes and decisions are in [docs/](docs/).
 
 ## License
 

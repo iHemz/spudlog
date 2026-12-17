@@ -16,8 +16,8 @@ const form = (fields: Record<string, string>) => {
 
 describe("auth forms", () => {
   it("normalises the email", () => {
-    const parsed = parseForm(signInSchema, form({ email: "  Victor@Rig.COM ", password: "x" }));
-    expect(parsed).toEqual({ ok: true, data: { email: "victor@rig.com", password: "x" } });
+    const parsed = parseForm(signInSchema, form({ email: "  Engineer@Rig.COM ", password: "x" }));
+    expect(parsed).toEqual({ ok: true, data: { email: "engineer@rig.com", password: "x" } });
   });
 
   it("returns the first problem as a sentence", () => {

@@ -87,7 +87,7 @@ Playwright stays for the end-to-end test of the report form.
 
 ## ADR-007: Feet and 06:00 as stored units
 
-Depth is stored in feet and the report day runs 06:00 to 06:00, as scoped. If Victor's team
+Depth is stored in feet and the report day runs 06:00 to 06:00, as scoped. If the pilot team
 reports in metres or at midnight, the conversion is a display setting per company; history does
 not need migrating. (Open question in the scope.)
 
@@ -124,7 +124,7 @@ rig and service costs without typing them twice.
   or its NPT events if they log more) at the standby rate, or the day rate when there is none;
   the rest at the day rate. NPT whose event names the contract's own vendor is zero rate, as
   for a rig's own breakdown. Filling again leaves unchanged days alone, replaces changed ones,
-  and never touches lines once invoiced or paid. These are defaults until Victor says how his
+  and never touches lines once invoiced or paid. These are defaults until the pilot team says how its
   contracts charge standby, repair time and moves.
 - **Quantities to 8 decimals**, so hours charged as days stay exact to the cent
   (20 h of $18,000 is $15,000.00, not $14,999.40).
