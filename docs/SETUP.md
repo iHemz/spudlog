@@ -64,7 +64,7 @@ signed up with. Note that this moves your user into the "Demo Drilling Co." comp
 - **Emails.** Supabase's built-in sender only delivers to your own Supabase organisation, a
   few an hour. Connect Resend (below) before anyone else signs up.
 - **Pausing.** A free project pauses after 7 days without activity. Restore it from the
-  dashboard; nothing is lost. A weekly keep-alive job is on the roadmap.
+  dashboard; nothing is lost. A weekly keep-alive job is planned.
 
 ## Sending email through Resend (free)
 
@@ -157,6 +157,6 @@ pnpm db:add-member colleague@example.com you@example.com engineer   # or viewer,
 
 - **Page views:** Vercel → the project → **Analytics** → Enable (once). Anonymous, no cookies;
   the `<Analytics />` component in the root layout sends only on Vercel deployments.
-- **Is the DDR filed every day:** `pnpm db:stats` (or `pnpm db:stats Matrix` for one company)
+- **Is the DDR filed every day:** `pnpm db:stats` (or `pnpm db:stats Demo` for one company)
   prints, per well, days filed vs days since the first report, any gaps, who filed, and how many
   reports waited offline. It reads only, and names users, so keep its output to yourself.

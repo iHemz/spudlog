@@ -30,7 +30,7 @@ early is worth far more than the tool costs. That is the pitch, in one line.
 | Company admin (new, see §6) | Adds users and wells | Invite users, set roles |
 | Drilling contractor / service vendors | Indirect: NPT is attributed to them | Fair, auditable attribution |
 | Client / regulator | Indirect: receives DDRs | DDR in the format they expect (open question) |
-| Victor (champion inside the first firm) | Sponsor and tester | A credible demo on realistic numbers |
+| Pilot sponsor (champion inside the first firm) | Sponsor and tester | A credible demo on realistic numbers |
 
 ## 3. Functional requirements (v1)
 
@@ -72,7 +72,7 @@ early is worth far more than the tool costs. That is the pitch, in one line.
   backups and no auto-pause). One client at even a modest licence covers both.
 - **Operational:** the users already think in DDRs; the form mirrors the sheet they fill in.
   The Excel import and export mean nobody has to abandon their workbook on day one.
-- **Schedule:** the original target (3 Dec 2026) has passed. See ROADMAP.md for the re-plan.
+- **Schedule:** the original target (3 Dec 2026) has passed, and the plan was redrawn around a later v1.
 
 ## 6. Gaps found in the scope, and how v1 handles them
 
@@ -81,7 +81,7 @@ early is worth far more than the tool costs. That is the pitch, in one line.
 | Nobody can add users or wells: only Engineer and Viewer roles exist | Added an **admin** role. The first user of a company becomes its admin (`bootstrap_company`) |
 | Two engineers could file the same day's DDR offline | `unique (well_id, report_date)`; the second sync is rejected and shown as a conflict to resolve |
 | An NPT line in the DDR and an NPT event could double count | Rule: events are the record; NPT lines not covered by an event count as "unclassified" until someone logs the event (tested) |
-| Feet or metres, 06:00 or midnight (open question for Victor) | Feet and 06:00 stored, as scoped; a company unit setting can convert at display time later without a migration of history |
+| Feet or metres, 06:00 or midnight (open question for the pilot team) | Feet and 06:00 stored, as scoped; a company unit setting can convert at display time later without a migration of history |
 | No audit trail of edits | v1.1: an `audit_log` table filled by triggers. Contractors will dispute NPT attribution, so this matters for the second customer |
 | Lookahead method unspecified | Plan-scaled lookahead (ARCHITECTURE.md §5): keeps the plan's flat time, falls back to the plan with < 3 reports |
 | DDR may be revised after sync | Allowed for the author; newer device edit wins; audit trail (above) records it |
