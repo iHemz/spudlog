@@ -94,8 +94,19 @@ is on Vercel, so records are added under **Vercel → Domains → williamsab.dev
    SMTP. Keep it at or under Resend's 100 a day.
 
 6. **Supabase → Authentication → Emails → Templates:** Spudlog sends two of them. Replace
-   Supabase's default wording with the text below. Keep `{{ .ConfirmationURL }}` as it is:
-   the app's `/auth/confirm` page expects that link.
+   Supabase's default wording with the text below. Copy the button link exactly:
+
+   ```
+   {{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email
+   ```
+
+   It opens `https://spudlog.williamsab.dev/auth/confirm?next=…` directly, and that page signs
+   the user in with the token. Supabase's default `{{ .ConfirmationURL }}` points at the
+   project's `supabase.co` address instead. Spam filters distrust a short email from
+   `williamsab.dev` whose only button opens another domain, so that link sends more mail to
+   spam. This link also works when it is opened on a different device or browser from the
+   one that asked for it. `{{ .RedirectTo }}` is only used if it matches a Redirect URL from
+   step 3, so keep `https://spudlog.williamsab.dev/**` in that list.
 
    **Confirm signup.** Subject: `Confirm your Spudlog account`
 
@@ -103,7 +114,7 @@ is on Vercel, so records are added under **Vercel → Domains → williamsab.dev
    <h2 style="font-family:sans-serif">Confirm your Spudlog account</h2>
    <p style="font-family:sans-serif">Someone signed up for Spudlog with {{ .Email }}.
    If it was you, confirm your email to finish setting up your account.</p>
-   <p><a href="{{ .ConfirmationURL }}"
+   <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email"
      style="font-family:sans-serif;background:#ea580c;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">
      Confirm my email</a></p>
    <p style="font-family:sans-serif;color:#64748b;font-size:13px">If you didn't sign up,
@@ -116,7 +127,7 @@ is on Vercel, so records are added under **Vercel → Domains → williamsab.dev
    <h2 style="font-family:sans-serif">Sign in to Spudlog</h2>
    <p style="font-family:sans-serif">Use this link to sign in as {{ .Email }}.
    It works once and expires after an hour.</p>
-   <p><a href="{{ .ConfirmationURL }}"
+   <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email"
      style="font-family:sans-serif;background:#ea580c;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">
      Sign in</a></p>
    <p style="font-family:sans-serif;color:#64748b;font-size:13px">If you didn't ask to
